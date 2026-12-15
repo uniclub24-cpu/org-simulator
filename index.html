@@ -1,0 +1,3696 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>중소기업 인트라넷 인사시스템 - 조직 회로도 & 그룹 영역 시뮬레이터</title>
+  <style>
+    :root {
+      --bg-app: #f1f5f9;
+      --bg-panel: #ffffff;
+      --bg-dark: #0f172a;
+      --border-color: #cbd5e1;
+      --border-light: #e2e8f0;
+      --text-main: #0f172a;
+      --text-sub: #475569;
+      --text-muted: #94a3b8;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --emerald: #059669;
+      --amber: #f59e0b;
+      --rose: #e11d48;
+      --indigo: #4f46e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Malgun Gothic', 'Segoe UI', sans-serif;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      user-select: none;
+      touch-action: none;
+    }
+
+    /* =========================================
+       상단 헤더 & 툴바
+       ========================================= */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border-light);
+      padding: 7px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 40;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-logo {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--bg-dark);
+      color: #fbbf24;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      letter-spacing: -0.02em;
+    }
+
+    .active-plan-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+    }
+
+    .active-plan-badge strong {
+      color: var(--primary);
+    }
+
+    /* 도구 모드 스위처 */
+    .mode-toolbar {
+      display: inline-flex;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-light);
+      gap: 3px;
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .mode-btn:hover {
+      color: var(--text-main);
+      background: rgba(255, 255, 255, 0.6);
+    }
+
+    .mode-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .mode-btn.active[data-mode="zone"] {
+      color: #7c3aed;
+    }
+
+    .mode-btn.active[data-mode="text"] {
+      color: #059669;
+    }
+
+    .action-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--border-color);
+      background: #ffffff;
+      color: var(--text-main);
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #f8fafc;
+    }
+
+    .btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #ffffff;
+    }
+
+    .btn-emerald:hover {
+      background: #047857;
+    }
+
+    .btn-rose {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #ffffff;
+    }
+
+    .btn-dark {
+      background: var(--bg-dark);
+      border-color: var(--bg-dark);
+      color: #ffffff;
+    }
+
+    /* =========================================
+       메인 분할 컨테이너 (좌: 자유 캔버스 / 우: 멀티창 인스펙터)
+       ========================================= */
+    .workspace {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .canvas-pane {
+      flex: 1;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      background-color: #f8fafc;
+      min-width: 280px;
+    }
+
+    .canvas-viewport {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    .canvas-viewport.mode-zone {
+      cursor: crosshair;
+    }
+
+    .canvas-viewport.mode-text {
+      cursor: text;
+    }
+
+    .canvas-world {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      transform-origin: 0 0;
+      will-change: transform;
+    }
+
+    /* 상단 플로팅 가이드 바 */
+    .canvas-hud-top {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 11px;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05);
+    }
+
+    .hud-search {
+      border: none;
+      background: transparent;
+      font-size: 11.5px;
+      color: var(--text-main);
+      outline: none;
+      width: 130px;
+    }
+
+    /* 하단 줌 & 빠른 색상/블렌드 바 */
+    .canvas-hud-bottom {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .zoom-bar {
+      pointer-events: auto;
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border-light);
+      border-radius: 9px;
+      padding: 4px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+
+    .zoom-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .zoom-fit {
+      background: #eff6ff;
+      color: var(--primary);
+    }
+
+    /* =========================================
+       레이어 1: 반투명 사각형 그룹 배경 (Zone) & 색조합 교집합
+       ========================================= */
+    .zones-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      z-index: 1;
+      isolation: isolate; /* 사각형들끼리 투명 색조합 교집합 블렌딩 */
+    }
+
+    .zone-box {
+      position: absolute;
+      border-radius: 14px;
+      border-width: 2px;
+      border-style: dashed;
+      cursor: move;
+      transition: box-shadow 0.15s;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 10px 12px;
+    }
+
+    .zone-box.selected {
+      border-style: solid;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.28);
+      z-index: 5;
+    }
+
+    .zone-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      pointer-events: none;
+    }
+
+    .zone-label-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.88);
+      font-size: 12px;
+      font-weight: 800;
+      color: #0f172a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+    }
+
+    .zone-role-caption {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(15, 23, 42, 0.78);
+      background: rgba(255, 255, 255, 0.72);
+      padding: 3px 8px;
+      border-radius: 6px;
+      align-self: flex-start;
+      max-width: 100%;
+      word-break: keep-all;
+      pointer-events: none;
+    }
+
+    .zone-resize-handle {
+      position: absolute;
+      right: 2px;
+      bottom: 2px;
+      width: 18px;
+      height: 18px;
+      cursor: nwse-resize;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 3px;
+      color: rgba(15, 23, 42, 0.55);
+    }
+
+    /* =========================================
+       레이어 2: SVG 전기 회로 배선 (직렬/병렬)
+       ========================================= */
+    .wires-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    @keyframes electricFlow {
+      to {
+        stroke-dashoffset: -24;
+      }
+    }
+
+    .wire-flow {
+      stroke-dasharray: 8 4;
+      animation: electricFlow 0.7s linear infinite;
+    }
+
+    .wire-hit {
+      pointer-events: stroke;
+      cursor: pointer;
+    }
+
+    .wire-badge {
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    /* =========================================
+       레이어 3: 자유 텍스트 메모 (폰트/역할 주석)
+       ========================================= */
+    .memos-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      z-index: 15;
+    }
+
+    .memo-node {
+      position: absolute;
+      cursor: move;
+      padding: 6px 10px;
+      border-radius: 8px;
+      min-width: 80px;
+      max-width: 420px;
+      line-height: 1.4;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      transition: box-shadow 0.15s;
+    }
+
+    .memo-node.has-bg {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid rgba(148, 163, 184, 0.45);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .memo-node:not(.has-bg) {
+      border: 1px dashed transparent;
+    }
+
+    .memo-node:hover:not(.has-bg) {
+      border-color: rgba(100, 116, 139, 0.45);
+      background: rgba(255, 255, 255, 0.35);
+    }
+
+    .memo-node.selected {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+      z-index: 25;
+    }
+
+    /* =========================================
+       레이어 4: 부서 카드 (자유 위치 + 리사이즈 + 입출력 단자)
+       ========================================= */
+    .cards-layer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      z-index: 20;
+    }
+
+    .dept-card {
+      position: absolute;
+      background: #ffffff;
+      border-radius: 12px;
+      border: 1.5px solid #cbd5e1;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      cursor: grab;
+      transition: box-shadow 0.15s, border-color 0.15s;
+    }
+
+    .dept-card:active {
+      cursor: grabbing;
+    }
+
+    .dept-card.energized {
+      border-width: 2px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.16);
+    }
+
+    .dept-card.selected {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25), 0 8px 18px rgba(15, 23, 42, 0.12);
+      z-index: 30;
+    }
+
+    .dept-card.dimmed {
+      opacity: 0.25;
+    }
+
+    .card-top-bar {
+      height: 5px;
+      width: 100%;
+      border-radius: 10px 10px 0 0;
+      flex-shrink: 0;
+    }
+
+    .card-body {
+      flex: 1;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .card-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-bottom: 5px;
+      flex-shrink: 0;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .power-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #cbd5e1;
+      flex-shrink: 0;
+    }
+
+    .power-dot.on {
+      background: #f59e0b;
+      box-shadow: 0 0 6px #f59e0b;
+    }
+
+    .card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-badges {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .badge-circuit {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    .badge-source {
+      background: #0f172a;
+      color: #fde047;
+    }
+
+    .badge-series {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .badge-parallel {
+      background: #e0e7ff;
+      color: #3730a3;
+    }
+
+    .badge-count {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 5px;
+      background: #f1f5f9;
+      color: #334155;
+    }
+
+    .card-members {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 4px;
+    }
+
+    .member-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 11px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .member-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+    }
+
+    /* 입출력 단자 포트 */
+    .port-in, .port-out {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid #94a3b8;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 35;
+      transition: transform 0.12s, background 0.12s;
+    }
+
+    .port-in {
+      top: -9px;
+    }
+
+    .port-in.energized {
+      border-color: #f59e0b;
+      background: #fef3c7;
+    }
+
+    .port-in.snap-hover {
+      transform: translateX(-50%) scale(1.3);
+      border-color: #d97706;
+      background: #fbbf24;
+    }
+
+    .port-in-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #94a3b8;
+    }
+
+    .port-in.energized .port-in-dot {
+      background: #d97706;
+    }
+
+    .port-out {
+      bottom: -9px;
+      background: #334155;
+      border-color: #ffffff;
+      color: #ffffff;
+      font-size: 9px;
+      font-weight: 900;
+      cursor: crosshair;
+    }
+
+    .port-out.energized {
+      background: #f59e0b;
+    }
+
+    .port-out:hover {
+      transform: translateX(-50%) scale(1.25);
+      background: #f59e0b;
+    }
+
+    .card-resize-handle {
+      position: absolute;
+      right: 1px;
+      bottom: 1px;
+      width: 16px;
+      height: 16px;
+      cursor: nwse-resize;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      padding: 2px;
+      color: #94a3b8;
+      z-index: 32;
+    }
+
+    .card-resize-handle:hover {
+      color: var(--primary);
+    }
+
+    /* =========================================
+       좌/우 리사이저 및 우측 멀티창 인스펙터
+       ========================================= */
+    .split-resizer {
+      width: 6px;
+      background: #e2e8f0;
+      cursor: col-resize;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      z-index: 35;
+      transition: background 0.15s;
+    }
+
+    .split-resizer:hover, .split-resizer.dragging {
+      background: var(--primary);
+    }
+
+    .split-resizer::after {
+      content: '';
+      width: 2px;
+      height: 28px;
+      border-radius: 2px;
+      background: #94a3b8;
+    }
+
+    .right-pane {
+      width: 390px;
+      max-width: 92vw;
+      height: 100%;
+      background: #ffffff;
+      border-left: 1px solid var(--border-light);
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      z-index: 35;
+      box-shadow: -4px 0 16px rgba(15, 23, 42, 0.05);
+      user-select: text;
+    }
+
+    .right-pane.hidden {
+      display: none;
+    }
+
+    /* 우측 상단 A안/B안/C안 시나리오 리스트 */
+    .plans-box {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 12px;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+    }
+
+    .plans-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .plans-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .plans-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+
+    .plan-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.75);
+      border: 1px solid #334155;
+      font-size: 11.5px;
+    }
+
+    .plan-item.active {
+      background: rgba(30, 58, 138, 0.65);
+      border-color: #3b82f6;
+    }
+
+    .plan-slot-tag {
+      padding: 2px 6px;
+      border-radius: 5px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: rgba(251, 191, 36, 0.18);
+      color: #fcd34d;
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      flex-shrink: 0;
+    }
+
+    .plan-item.active .plan-slot-tag {
+      background: #3b82f6;
+      color: #ffffff;
+      border-color: #3b82f6;
+    }
+
+    .plan-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .plan-name {
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .plan-meta {
+      font-size: 10px;
+      color: #94a3b8;
+    }
+
+    .plan-btns {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      border: none;
+      border-radius: 5px;
+      padding: 3px 7px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #334155;
+      color: #e2e8f0;
+    }
+
+    .mini-btn:hover {
+      background: #475569;
+    }
+
+    .mini-btn.apply {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .mini-btn.apply:hover {
+      background: #1d4ed8;
+    }
+
+    .mini-btn.del:hover {
+      background: #e11d48;
+      color: #ffffff;
+    }
+
+    /* 우측 하단 탭 네비게이션 */
+    .inspector-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #f1f5f9;
+      padding: 4px;
+      gap: 4px;
+      border-bottom: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      padding: 6px 4px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-sub);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--primary);
+      border-color: var(--border-light);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .inspector-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .panel-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .input-ctrl, .select-ctrl, .textarea-ctrl {
+      width: 100%;
+      padding: 6px 9px;
+      border: 1px solid var(--border-color);
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .input-ctrl:focus, .select-ctrl:focus, .textarea-ctrl:focus {
+      border-color: var(--primary);
+    }
+
+    .color-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .swatch-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px #cbd5e1;
+      cursor: pointer;
+      transition: transform 0.12s;
+    }
+
+    .swatch-btn.active {
+      transform: scale(1.16);
+      box-shadow: 0 0 0 2px #0f172a;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .member-row {
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      padding: 7px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .member-row-top, .member-row-bottom {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* =========================================
+       모달 & 토스트
+       ========================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden {
+      display: none;
+    }
+
+    .modal-dialog {
+      background: #ffffff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+
+    .modal-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    .modal-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      font-size: 12px;
+    }
+
+    .slot-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+    }
+
+    .slot-pick-btn {
+      padding: 8px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border-color);
+      background: #f8fafc;
+      font-weight: 800;
+      font-size: 11.5px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .slot-pick-btn.exists {
+      background: #fffbeb;
+      border-color: #fcd34d;
+      color: #92400e;
+    }
+
+    .slot-pick-btn.selected {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .toast-box {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+      z-index: 120;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .toast-box.hidden {
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+    }
+
+    .toast-box.error {
+      background: #e11d48;
+    }
+
+    /* =========================================
+       접속 게이트 (관리자 코드 9292 + 참여자 이름)
+       ========================================= */
+    .auth-gate {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.88);
+      backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 16px;
+    }
+
+    .auth-gate.hidden {
+      display: none;
+    }
+
+    .auth-card {
+      background: #ffffff;
+      border-radius: 18px;
+      width: 100%;
+      max-width: 400px;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      border: 1px solid #e2e8f0;
+    }
+
+    @keyframes shakeGate {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+
+    .auth-card.shake {
+      animation: shakeGate 0.36s ease-in-out;
+    }
+
+    .auth-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 20px 22px;
+      text-align: center;
+    }
+
+    .auth-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fbbf24;
+      font-size: 11px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+
+    .auth-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-sub {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .auth-body {
+      padding: 20px 22px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .code-input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 2px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.35em;
+      text-align: center;
+      color: #0f172a;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    .code-input:focus {
+      border-color: var(--primary);
+    }
+
+    .sync-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+    }
+
+    .sync-status-pill.local {
+      background: #f8fafc;
+      color: #475569;
+      border-color: #cbd5e1;
+    }
+
+    @media (max-width: 768px) {
+      .right-pane {
+        position: absolute;
+        right: 0;
+        top: 0;
+        bottom: 0;
+        width: 88vw;
+      }
+      .split-resizer {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- =========================================
+       접속 보안 게이트 (구글 로그인 없이 코드 9292 입장)
+       ========================================= -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card" id="authCard">
+      <div class="auth-head">
+        <div class="auth-badge">⚡ NO-LOGIN TEAM WORKSPACE</div>
+        <div class="auth-title">중소기업 인트라넷 조직개편 시뮬레이터</div>
+        <div class="auth-sub">구글 로그인 없이 관리자 코드로 누구나 아이디어를 제안할 수 있습니다</div>
+      </div>
+      <form class="auth-body" onsubmit="submitAccessGate(event)">
+        <div>
+          <label class="field-label">참여자 부서 / 성함 (아이디어 제안자 표기용)</label>
+          <input type="text" class="input-ctrl" id="gateAuthorInput" placeholder="예: 마케팅팀 홍길동 (미입력 시 익명 참여자)" maxlength="24" />
+        </div>
+        <div>
+          <label class="field-label">관리자 참여 코드 (4자리 숫자)</label>
+          <input type="password" inputmode="numeric" maxlength="4" class="code-input" id="gateCodeInput" placeholder="••••" required autofocus />
+          <div id="gateErrorMsg" style="font-size:11.5px;color:#e11d48;font-weight:700;margin-top:5px;min-height:16px;text-align:center;"></div>
+        </div>
+        <button type="submit" class="btn btn-primary" style="justify-content:center;padding:11px;font-size:13.5px;border-radius:10px;">
+          🔓 시뮬레이터 입장하기
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-shell">
+    <!-- =========================================
+         상단 글로벌 툴바
+         ========================================= -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-logo">⚡</div>
+        <div>
+          <div class="brand-title">인사 조직 회로도 &amp; 그룹 영역 시뮬레이터</div>
+        </div>
+        <span class="active-plan-badge" id="activePlanBadge">
+          시안: <strong>초기 원안 (19명)</strong>
+        </span>
+        <span class="sync-status-pill local" id="syncStatusPill" title="이 브라우저에만 저장됩니다">● 로컬 저장</span>
+      </div>
+
+      <!-- 3가지 작업 모드 전환 (기본 이동 / 투명 사각형 그룹영역 그리기 / 폰트 텍스트 메모) -->
+      <div class="mode-toolbar" role="toolbar" aria-label="캔버스 작업 도구">
+        <button class="mode-btn active" data-mode="select" onclick="setToolMode('select')">
+          <span>✋ 선택·이동·배선</span>
+        </button>
+        <button class="mode-btn" data-mode="zone" onclick="setToolMode('zone')">
+          <span>⬜ 투명 사각형 배경</span>
+        </button>
+        <button class="mode-btn" data-mode="text" onclick="setToolMode('text')">
+          <span>🔤 폰트 메모 추가</span>
+        </button>
+      </div>
+
+      <div class="action-group">
+        <button class="btn btn-emerald" onclick="alignConnectedGroups()" title="선으로 연결된 부서 클러스터끼리만 내부 수평 정렬">
+          <span>⇄ 연결 그룹 수평 정렬</span>
+        </button>
+        <button class="btn btn-primary" onclick="openSavePlanModal()">
+          <span id="savePlanBtnLabel">💾 조직도 저장 (A안)</span>
+        </button>
+        <button class="btn" onclick="openNewCardModal()">
+          <span>＋ 부서 카드</span>
+        </button>
+        <button class="btn btn-rose" id="disconnectWireBtn" style="display:none" onclick="deleteSelectedWire()">
+          <span>✂ 선택 선 단선</span>
+        </button>
+        <button class="btn" id="undoBtn" onclick="undoAction()" disabled title="실행 취소">
+          <span>↩</span>
+        </button>
+        <button class="btn" onclick="exportStandaloneHTML()" title="현재 작업 상태가 담긴 단독 HTML 파일로 다운로드">
+          <span>🌐 HTML 배포저장</span>
+        </button>
+        <button class="btn" onclick="exportJSON()" title="JSON 데이터 백업">
+          <span>JSON</span>
+        </button>
+        <button class="btn" onclick="document.getElementById('jsonFileInput').click()" title="JSON 불러오기">
+          <span>불러오기</span>
+        </button>
+        <input type="file" id="jsonFileInput" accept=".json" style="display:none" onchange="importJSON(event)" />
+        <button class="btn" id="participantBadgeBtn" onclick="changeParticipantName()" title="클릭하여 제안자 이름 변경">
+          <span>👤 익명 참여자</span>
+        </button>
+        <button class="btn" onclick="lockWorkspace()" title="화면 잠금">
+          <span>🔒 잠금</span>
+        </button>
+        <button class="btn btn-dark" onclick="toggleRightPane()">
+          <span id="togglePaneLabel">편집창 접기</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================
+         메인 분할 작업 영역 (좌: 캔버스 / 우: 멀티창 인스펙터)
+         ========================================= -->
+    <div class="workspace" id="workspace">
+      <!-- 좌측 무한 자유 격자 캔버스 -->
+      <section class="canvas-pane" id="canvasPane">
+        <div class="canvas-hud-top">
+          <div class="hud-pill">
+            <span>🔍</span>
+            <input type="text" class="hud-search" id="searchInput" placeholder="부서·인원 검색" oninput="renderCanvas()" />
+            <span id="circuitStatsText">총 19명 · 통전 2/11부서</span>
+          </div>
+
+          <div class="hud-pill" id="modeGuidePill">
+            <span>💡 <strong>선택·이동 모드:</strong> 카드 드래그 이동 · 하단⚡→상단● 직렬/병렬 연결 · 휠/두손가락 핀치 줌</span>
+          </div>
+        </div>
+
+        <div class="canvas-viewport" id="canvasViewport">
+          <div class="canvas-world" id="canvasWorld">
+            <!-- 1. 반투명 사각형 그룹 배경 레이어 (그룹 뒤 + 색조합 교집합 블렌딩) -->
+            <div class="zones-layer" id="zonesLayer"></div>
+
+            <!-- 2. 직렬/병렬 전기 회로 연결선 SVG 레이어 -->
+            <svg class="wires-svg" id="wiresSvg"></svg>
+
+            <!-- 3. 자유 폰트 텍스트 메모 레이어 -->
+            <div class="memos-layer" id="memosLayer"></div>
+
+            <!-- 4. 부서 카드 레이어 -->
+            <div class="cards-layer" id="cardsLayer"></div>
+          </div>
+        </div>
+
+        <!-- 하단 줌 & 빠른 영역 프리셋 바 -->
+        <div class="canvas-hud-bottom">
+          <div class="zoom-bar">
+            <button class="zoom-btn" onclick="stepZoom(-0.12)" title="축소">－</button>
+            <span class="zoom-btn" id="zoomLabel" style="cursor:default; min-width:46px; text-align:center;">82%</span>
+            <button class="zoom-btn" onclick="stepZoom(0.12)" title="확대">＋</button>
+            <button class="zoom-btn" onclick="resetZoom()">100%</button>
+            <button class="zoom-btn zoom-fit" onclick="fitToScreen()">⛶ 화면 맞춤</button>
+          </div>
+
+          <div class="zoom-bar" id="quickZoneColorsBar">
+            <span style="font-size:11px; font-weight:700; color:#475569; padding:0 6px;">영역 색상:</span>
+            <button class="swatch-btn active" style="background:#3b82f6" data-zcolor="#3b82f6" onclick="pickDefaultZoneColor('#3b82f6')" title="블루"></button>
+            <button class="swatch-btn" style="background:#10b981" data-zcolor="#10b981" onclick="pickDefaultZoneColor('#10b981')" title="에메랄드"></button>
+            <button class="swatch-btn" style="background:#8b5cf6" data-zcolor="#8b5cf6" onclick="pickDefaultZoneColor('#8b5cf6')" title="바이올렛"></button>
+            <button class="swatch-btn" style="background:#f59e0b" data-zcolor="#f59e0b" onclick="pickDefaultZoneColor('#f59e0b')" title="앰버"></button>
+            <button class="swatch-btn" style="background:#ec4899" data-zcolor="#ec4899" onclick="pickDefaultZoneColor('#ec4899')" title="핑크"></button>
+            <button class="swatch-btn" style="background:#06b6d4" data-zcolor="#06b6d4" onclick="pickDefaultZoneColor('#06b6d4')" title="시안"></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 좌우 경계선 리사이저 -->
+      <div class="split-resizer" id="splitResizer"></div>
+
+      <!-- 우측 멀티창 인스펙터 -->
+      <aside class="right-pane" id="rightPane">
+        <!-- 상단: 저장된 A안 / B안 / C안 시나리오 리스트 -->
+        <div class="plans-box">
+          <div class="plans-header">
+            <span class="plans-title">📌 저장된 조직 개편안 (<span id="savedPlansCount">0</span>개)</span>
+            <button class="mini-btn apply" onclick="openSavePlanModal()" id="quickSaveSlotBtn">+ A안 저장</button>
+          </div>
+          <div class="plans-list" id="plansList"></div>
+        </div>
+
+        <!-- 중단: 인스펙터 3대 탭 -->
+        <div class="inspector-tabs">
+          <button class="tab-btn active" data-rtab="edit" onclick="setRightTab('edit')">선택 요소 편집</button>
+          <button class="tab-btn" data-rtab="batch" onclick="setRightTab('batch')">일괄 그룹·병합</button>
+          <button class="tab-btn" data-rtab="diff" onclick="setRightTab('diff')">회로·비교</button>
+        </div>
+
+        <!-- 하단: 동적 편집 본문 -->
+        <div class="inspector-body" id="inspectorBody"></div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- =========================================
+       모달 1: A안/B안/C안 시나리오 저장 모달
+       ========================================= -->
+  <div class="modal-backdrop hidden" id="savePlanModal">
+    <div class="modal-dialog">
+      <div class="modal-head">
+        <span>💾 조직도 시안 저장 (부서·배선·투명영역·메모 통합)</span>
+        <button style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;" onclick="closeSavePlanModal()">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="confirmSavePlan(event)">
+        <div>
+          <label class="field-label">저장 슬롯 선택</label>
+          <div class="slot-grid" id="slotGrid"></div>
+        </div>
+        <div>
+          <label class="field-label" id="savePlanMemoLabel">시안 이름 / 메모</label>
+          <input type="text" class="input-ctrl" id="savePlanTitleInput" placeholder="예: A안 - 경영지원/사업부 투명영역 구분안" />
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="btn" onclick="closeSavePlanModal()">취소</button>
+          <button type="submit" class="btn btn-primary" id="confirmSavePlanBtn">A안으로 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =========================================
+       모달 2: 새 부서 카드 추가 모달
+       ========================================= -->
+  <div class="modal-backdrop hidden" id="newCardModal">
+    <div class="modal-dialog" style="max-width:360px;">
+      <div class="modal-head">
+        <span>＋ 새 부서 / 본부 카드 추가</span>
+        <button style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:16px;" onclick="closeNewCardModal()">✕</button>
+      </div>
+      <form class="modal-body" onsubmit="confirmNewCard(event)">
+        <div>
+          <label class="field-label">부서 / 본부명</label>
+          <input type="text" class="input-ctrl" id="newCardNameInput" required placeholder="예: 경영지원본부 또는 인사팀" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">초기 인원 수</label>
+            <input type="number" class="input-ctrl" id="newCardCountInput" min="0" max="20" value="1" />
+          </div>
+          <div>
+            <label class="field-label">카드 포인트 컬러</label>
+            <select class="select-ctrl" id="newCardThemeInput">
+              <option value="#4f46e5">인디고</option>
+              <option value="#2563eb">블루</option>
+              <option value="#059669">에메랄드</option>
+              <option value="#f59e0b">앰버</option>
+              <option value="#e11d48">로즈</option>
+              <option value="#7c3aed">바이올렛</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
+          <button type="button" class="btn" onclick="closeNewCardModal()">취소</button>
+          <button type="submit" class="btn btn-primary">카드 생성</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 플로팅 알림 토스트 -->
+  <div class="toast-box hidden" id="toastBox">
+    <span>✓</span>
+    <span id="toastText">완료되었습니다.</span>
+  </div>
+
+
+  <!-- =========================================
+       핵심 JavaScript 엔진 (멀티터치 + 회로 + 투명 교집합 영역 + 폰트 메모)
+       ========================================= -->
+  <script id="embeddedStateScript" type="application/json">null</script>
+  <script>
+    // -----------------------------------------
+    // 0. 관리자 코드 9292 접속 게이트 & 참여자 상태
+    // -----------------------------------------
+    const ADMIN_ACCESS_CODE = '9292';
+    const SESSION_UNLOCK_KEY = 'sme_hr_9292_unlocked';
+    const SESSION_AUTHOR_KEY = 'sme_hr_9292_author';
+    let currentParticipant = sessionStorage.getItem(SESSION_AUTHOR_KEY) || localStorage.getItem(SESSION_AUTHOR_KEY) || '익명 참여자';
+    let remoteLiveBoardCache = null;
+
+    function initAccessGate() {
+      const unlocked = sessionStorage.getItem(SESSION_UNLOCK_KEY) === 'true';
+      const gate = document.getElementById('authGate');
+      if (unlocked) {
+        gate.classList.add('hidden');
+      } else {
+        gate.classList.remove('hidden');
+        const savedName = localStorage.getItem(SESSION_AUTHOR_KEY);
+        if (savedName && savedName !== '익명 참여자') {
+          document.getElementById('gateAuthorInput').value = savedName;
+        }
+      }
+      updateParticipantBadge();
+    }
+
+    function submitAccessGate(e) {
+      e.preventDefault();
+      const codeInput = document.getElementById('gateCodeInput');
+      const authorInput = document.getElementById('gateAuthorInput');
+      const errEl = document.getElementById('gateErrorMsg');
+      const cardEl = document.getElementById('authCard');
+
+      if ((codeInput.value || '').trim() !== ADMIN_ACCESS_CODE) {
+        errEl.textContent = '관리자 코드가 일치하지 않습니다. (4자리 코드를 확인하세요)';
+        cardEl.classList.remove('shake');
+        void cardEl.offsetWidth;
+        cardEl.classList.add('shake');
+        codeInput.value = '';
+        codeInput.focus();
+        return;
+      }
+
+      const cleanAuthor = (authorInput.value || '').trim() || '익명 참여자';
+      currentParticipant = cleanAuthor;
+      sessionStorage.setItem(SESSION_UNLOCK_KEY, 'true');
+      sessionStorage.setItem(SESSION_AUTHOR_KEY, cleanAuthor);
+      localStorage.setItem(SESSION_AUTHOR_KEY, cleanAuthor);
+      errEl.textContent = '';
+      document.getElementById('authGate').classList.add('hidden');
+      updateParticipantBadge();
+      showToast(`환영합니다, ${cleanAuthor}님! (코드 9292 인증 완료)`);
+    }
+
+    function lockWorkspace() {
+      sessionStorage.removeItem(SESSION_UNLOCK_KEY);
+      document.getElementById('gateCodeInput').value = '';
+      document.getElementById('gateErrorMsg').textContent = '';
+      document.getElementById('authGate').classList.remove('hidden');
+    }
+
+    function changeParticipantName() {
+      const next = prompt('아이디어 제안자 표기에 사용할 부서/성함을 입력하세요:', currentParticipant);
+      if (next !== null) {
+        currentParticipant = next.trim() || '익명 참여자';
+        sessionStorage.setItem(SESSION_AUTHOR_KEY, currentParticipant);
+        localStorage.setItem(SESSION_AUTHOR_KEY, currentParticipant);
+        updateParticipantBadge();
+        showToast(`제안자 표기가 '${currentParticipant}'(으)로 변경되었습니다.`);
+      }
+    }
+
+    function updateParticipantBadge() {
+      const btn = document.getElementById('participantBadgeBtn');
+      if (btn) btn.innerHTML = `<span>👤 ${escapeHtml(currentParticipant)}</span>`;
+    }
+
+    window.__onRemotePlansUpdated = function(remotePlans) {
+      if (Array.isArray(remotePlans)) {
+        savedPlans = remotePlans;
+        try { localStorage.setItem(STORAGE_PLANS_KEY, JSON.stringify(savedPlans)); } catch {}
+        renderPlansList();
+      }
+    };
+
+    window.__onRemoteLiveBoardUpdated = function(stateObj, author, updatedAt) {
+      remoteLiveBoardCache = { state: normalizeState(stateObj), author, updatedAt };
+      renderPlansList();
+    };
+
+    function publishCurrentToLiveBoard() {
+      if (window.__cloudBridge && window.__cloudBridge.enabled) {
+        window.__cloudBridge.publishLiveBoard(appState, currentParticipant);
+        showToast('현재 작업 화면을 실시간 팀 공유 보드에 올렸습니다.');
+      } else {
+        showToast('현재 로컬 모드입니다. [조직도 저장] 또는 [HTML 배포저장]을 이용하세요.');
+      }
+    }
+
+    function loadRemoteLiveBoard() {
+      if (!remoteLiveBoardCache) return;
+      pushHistory(`[실시간 보드 불러오기] ${remoteLiveBoardCache.author}님의 작업안`);
+      appState = normalizeState(JSON.parse(JSON.stringify(remoteLiveBoardCache.state)));
+      activePlanId = 'live';
+      persistAll();
+      renderAll();
+      showToast(`${remoteLiveBoardCache.author}님의 실시간 공유 보드를 불러왔습니다.`);
+    }
+
+    // -----------------------------------------
+    // 1. 상수 및 초기 19명 원안 데이터 정의
+    // -----------------------------------------
+    const STORAGE_STATE_KEY = 'sme_hr_html_circuit_state_v1';
+    const STORAGE_PLANS_KEY = 'sme_hr_html_circuit_plans_v1';
+    const PLAN_SLOTS = ['A안', 'B안', 'C안', 'D안', 'E안', 'F안'];
+    const EMPLOYMENT_TYPES = ['정규직', '임원', '파견직', '계약직'];
+    const ZONE_PALETTE = [
+      { hex: '#3b82f6', label: '블루' },
+      { hex: '#10b981', label: '에메랄드' },
+      { hex: '#8b5cf6', label: '바이올렛' },
+      { hex: '#f59e0b', label: '앰버' },
+      { hex: '#ec4899', label: '핑크' },
+      { hex: '#06b6d4', label: '시안' },
+      { hex: '#64748b', label: '슬레이트' }
+    ];
+
+    const SAMPLE_NAMES = [
+      '김민수', '이서연', '박지훈', '최유진', '정현우',
+      '강지민', '조성민', '윤하은', '장동혁', '임수빈',
+      '한태양', '오세훈', '서지혜', '신동욱', '권나영',
+      '황준호', '안소희', '송민재', '류지영'
+    ];
+
+    function makeMembers(prefix, count, role, empType, offset) {
+      return Array.from({ length: count }, (_, i) => ({
+        id: `emp_${prefix}_${i + 1}`,
+        name: SAMPLE_NAMES[(offset + i) % SAMPLE_NAMES.length],
+        role: role,
+        employmentType: empType
+      }));
+    }
+
+    function getInitialState() {
+      return {
+        nodes: [
+          {
+            id: 'node_exec',
+            name: '상무이사',
+            isRootSource: true,
+            x: 540,
+            y: 40,
+            width: 205,
+            height: 108,
+            color: '#0f172a',
+            members: [{ id: 'emp_exec_1', name: '김상무', role: '상무이사', employmentType: '임원' }]
+          },
+          {
+            id: 'node_director',
+            name: '실장',
+            isRootSource: false,
+            x: 540,
+            y: 205,
+            width: 205,
+            height: 108,
+            color: '#4f46e5',
+            members: [{ id: 'emp_dir_1', name: '이실장', role: '실장', employmentType: '정규직' }]
+          },
+          {
+            id: 'node_marketing',
+            name: '마케팅팀',
+            isRootSource: false,
+            x: 70,
+            y: 380,
+            width: 190,
+            height: 118,
+            color: '#7c3aed',
+            members: makeMembers('마케팅', 2, '팀원', '정규직', 2)
+          },
+          {
+            id: 'node_design',
+            name: '디자이너',
+            isRootSource: false,
+            x: 285,
+            y: 380,
+            width: 180,
+            height: 108,
+            color: '#7c3aed',
+            members: makeMembers('디자인', 1, '담당자', '정규직', 4)
+          },
+          {
+            id: 'node_ga',
+            name: '총무팀',
+            isRootSource: false,
+            x: 490,
+            y: 380,
+            width: 190,
+            height: 118,
+            color: '#2563eb',
+            members: makeMembers('총무', 2, '팀원', '정규직', 5)
+          },
+          {
+            id: 'node_purchase',
+            name: '구매팀',
+            isRootSource: false,
+            x: 705,
+            y: 380,
+            width: 190,
+            height: 118,
+            color: '#2563eb',
+            members: makeMembers('구매', 2, '팀원', '정규직', 7)
+          },
+          {
+            id: 'node_poultry',
+            name: '육계팀',
+            isRootSource: false,
+            x: 920,
+            y: 380,
+            width: 190,
+            height: 118,
+            color: '#f59e0b',
+            members: makeMembers('육계', 2, '팀원', '정규직', 9)
+          },
+          {
+            id: 'node_legal',
+            name: '법무팀',
+            isRootSource: false,
+            x: 130,
+            y: 555,
+            width: 190,
+            height: 118,
+            color: '#e11d48',
+            members: makeMembers('법무', 2, '팀원', '정규직', 11)
+          },
+          {
+            id: 'node_admin',
+            name: '관리팀',
+            isRootSource: false,
+            x: 360,
+            y: 555,
+            width: 210,
+            height: 126,
+            color: '#2563eb',
+            members: makeMembers('관리', 3, '팀원', '정규직', 13)
+          },
+          {
+            id: 'node_dispatch',
+            name: '관리파견직',
+            isRootSource: false,
+            x: 610,
+            y: 555,
+            width: 185,
+            height: 108,
+            color: '#64748b',
+            members: makeMembers('관리파견', 1, '파견직', '파견직', 16)
+          },
+          {
+            id: 'node_overseas',
+            name: '해외사업팀',
+            isRootSource: false,
+            x: 835,
+            y: 555,
+            width: 190,
+            height: 118,
+            color: '#059669',
+            members: makeMembers('해외사업', 2, '팀원', '정규직', 17)
+          }
+        ],
+        connections: [
+          { id: 'conn_init_1', from: 'node_exec', to: 'node_director' }
+        ],
+        zones: [],
+        memos: []
+      };
+    }
+
+    // -----------------------------------------
+    // 2. 전역 상태 관리
+    // -----------------------------------------
+    let appState = loadInitialAppState();
+    let savedPlans = loadSavedPlans();
+    let activePlanId = 'initial';
+    let historyStack = [];
+    let activityLogs = [
+      { time: nowTime(), msg: '초기 조직도(총 19명) 및 투명 그룹 영역·메모 캔버스가 준비되었습니다.' }
+    ];
+
+    // 도구 모드 ('select' | 'zone' | 'text')
+    let toolMode = 'select';
+    let defaultZoneColor = '#3b82f6';
+    let defaultZoneOpacity = 0.24;
+    let defaultZoneBlend = 'multiply';
+
+    // 선택 상태
+    let selectedEntity = { type: 'node', id: 'node_exec' }; // type: 'node' | 'zone' | 'memo' | 'wire'
+    let rightTab = 'edit'; // 'edit' | 'batch' | 'diff'
+    let checkedNodeIds = [];
+    let modalSelectedSlot = 'A안';
+
+    // 뷰포트 변환 (줌 0.15 ~ 2.0 + 패닝)
+    let view = { zoom: 0.82, panX: 25, panY: 20 };
+
+    // 포인터 및 멀티터치 추적 상태
+    const activePointers = new Map();
+    let gesture = null; // { kind: 'pan' | 'pinch' | 'drag-node' | 'resize-node' | 'drag-zone' | 'resize-zone' | 'draw-zone' | 'drag-memo' | 'wire', ... }
+    let hoverInputNodeId = null;
+
+    function nowTime() {
+      return new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function loadInitialAppState() {
+      try {
+        const embeddedEl = document.getElementById('embeddedStateScript');
+        if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+          const emb = JSON.parse(embeddedEl.textContent);
+          if (emb && emb.currentState) return normalizeState(emb.currentState);
+        }
+        const raw = localStorage.getItem(STORAGE_STATE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.nodes) && parsed.nodes.length > 0) {
+            return normalizeState(parsed);
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return getInitialState();
+    }
+
+    function loadSavedPlans() {
+      try {
+        const embeddedEl = document.getElementById('embeddedStateScript');
+        if (embeddedEl && embeddedEl.textContent && embeddedEl.textContent.trim() !== 'null') {
+          const emb = JSON.parse(embeddedEl.textContent);
+          if (emb && Array.isArray(emb.savedPlans)) return emb.savedPlans;
+        }
+        const raw = localStorage.getItem(STORAGE_PLANS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) return parsed;
+        }
+      } catch (e) {
+        console.error(e);
+      }
+      return [];
+    }
+
+    function normalizeState(st) {
+      return {
+        nodes: Array.isArray(st.nodes) ? st.nodes : [],
+        connections: Array.isArray(st.connections) ? st.connections : [],
+        zones: Array.isArray(st.zones) ? st.zones : [],
+        memos: Array.isArray(st.memos) ? st.memos : []
+      };
+    }
+
+    function persistAll() {
+      try {
+        localStorage.setItem(STORAGE_STATE_KEY, JSON.stringify(appState));
+        localStorage.setItem(STORAGE_PLANS_KEY, JSON.stringify(savedPlans));
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function pushHistory(logMessage) {
+      historyStack.push(JSON.parse(JSON.stringify(appState)));
+      if (historyStack.length > 35) historyStack.shift();
+      document.getElementById('undoBtn').disabled = historyStack.length === 0;
+      if (logMessage) {
+        activityLogs.unshift({ time: nowTime(), msg: logMessage });
+        if (activityLogs.length > 80) activityLogs.pop();
+      }
+    }
+
+    function undoAction() {
+      if (historyStack.length === 0) return;
+      appState = historyStack.pop();
+      document.getElementById('undoBtn').disabled = historyStack.length === 0;
+      persistAll();
+      renderAll();
+      showToast('직전 작업으로 되돌렸습니다.');
+    }
+
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toastBox');
+      const txt = document.getElementById('toastText');
+      txt.textContent = msg;
+      box.classList.toggle('error', isError);
+      box.classList.remove('hidden');
+      clearTimeout(box._timer);
+      box._timer = setTimeout(() => box.classList.add('hidden'), 2800);
+    }
+
+    // -----------------------------------------
+    // 3. 도구 모드 및 색상 설정
+    // -----------------------------------------
+    function setToolMode(mode) {
+      toolMode = mode;
+      document.querySelectorAll('.mode-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      const vp = document.getElementById('canvasViewport');
+      vp.classList.toggle('mode-zone', mode === 'zone');
+      vp.classList.toggle('mode-text', mode === 'text');
+
+      const guide = document.getElementById('modeGuidePill');
+      if (mode === 'zone') {
+        guide.innerHTML = '<span>⬜ <strong>투명 사각형 배경 모드:</strong> 격자 위를 드래그/터치하여 그룹 영역을 그리세요. 겹치면 색상이 혼합됩니다!</span>';
+      } else if (mode === 'text') {
+        guide.innerHTML = '<span>🔤 <strong>폰트 메모 모드:</strong> 빈 격자나 사각형 영역 위를 클릭/탭하면 역할 설명 텍스트가 추가됩니다.</span>';
+      } else {
+        guide.innerHTML = '<span>💡 <strong>선택·이동 모드:</strong> 카드·영역·메모 드래그 이동 · 하단⚡→상단● 직렬/병렬 연결 · 휠/핀치 줌</span>';
+      }
+    }
+
+    function pickDefaultZoneColor(hex) {
+      defaultZoneColor = hex;
+      document.querySelectorAll('#quickZoneColorsBar .swatch-btn').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.zcolor === hex);
+      });
+      // 현재 사각형 영역이 선택되어 있다면 즉시 색상 반영
+      if (selectedEntity && selectedEntity.type === 'zone') {
+        const z = appState.zones.find((item) => item.id === selectedEntity.id);
+        if (z) {
+          pushHistory(`[영역 색상] '${z.title}' 배경색 변경`);
+          z.color = hex;
+          persistAll();
+          renderAll();
+        }
+      }
+    }
+
+    // -----------------------------------------
+    // 4. 전기 회로(직렬·병렬) 통전 분석 엔진
+    // -----------------------------------------
+    function analyzeCircuit() {
+      const root = appState.nodes.find((n) => n.isRootSource) || appState.nodes[0];
+      const energizedNodes = new Set();
+      const energizedConns = new Set();
+      const outMap = new Map();
+      const inMap = new Map();
+
+      appState.nodes.forEach((n) => {
+        outMap.set(n.id, []);
+        inMap.set(n.id, []);
+      });
+
+      appState.connections.forEach((c) => {
+        if (outMap.has(c.from) && inMap.has(c.to)) {
+          outMap.get(c.from).push(c);
+          inMap.get(c.to).push(c);
+        }
+      });
+
+      if (root) {
+        energizedNodes.add(root.id);
+        const q = [root.id];
+        while (q.length > 0) {
+          const curr = q.shift();
+          (outMap.get(curr) || []).forEach((conn) => {
+            energizedConns.add(conn.id);
+            if (!energizedNodes.has(conn.to)) {
+              energizedNodes.add(conn.to);
+              q.push(conn.to);
+            }
+          });
+        }
+      }
+
+      const nodeRoles = new Map();
+      appState.nodes.forEach((n) => {
+        if (n.isRootSource) {
+          nodeRoles.set(n.id, 'source');
+          return;
+        }
+        if (!energizedNodes.has(n.id)) {
+          nodeRoles.set(n.id, 'off');
+          return;
+        }
+        const inList = inMap.get(n.id) || [];
+        const outList = outMap.get(n.id) || [];
+        const parentConn = inList.find((c) => energizedNodes.has(c.from));
+        const siblingCount = parentConn ? (outMap.get(parentConn.from) || []).length : 0;
+
+        if (outList.length >= 2 || siblingCount >= 2) {
+          nodeRoles.set(n.id, 'parallel');
+        } else {
+          nodeRoles.set(n.id, 'series');
+        }
+      });
+
+      const connTypes = new Map();
+      appState.connections.forEach((c) => {
+        const siblings = (outMap.get(c.from) || []).length;
+        connTypes.set(c.id, siblings >= 2 ? 'parallel' : 'series');
+      });
+
+      return { energizedNodes, energizedConns, nodeRoles, connTypes };
+    }
+
+    // -----------------------------------------
+    // 5. 연결된 부서끼리만 수평 정렬 알고리즘
+    // -----------------------------------------
+    function alignConnectedGroups() {
+      const adj = new Map();
+      appState.nodes.forEach((n) => adj.set(n.id, new Set()));
+      appState.connections.forEach((c) => {
+        if (adj.has(c.from) && adj.has(c.to)) {
+          adj.get(c.from).add(c.to);
+          adj.get(c.to).add(c.from);
+        }
+      });
+
+      const visited = new Set();
+      const clusters = [];
+      appState.nodes.forEach((n) => {
+        if (visited.has(n.id)) return;
+        const comp = [];
+        const q = [n.id];
+        visited.add(n.id);
+        while (q.length > 0) {
+          const curr = q.shift();
+          comp.push(curr);
+          adj.get(curr).forEach((nb) => {
+            if (!visited.has(nb)) {
+              visited.add(nb);
+              q.push(nb);
+            }
+          });
+        }
+        if (comp.length >= 2) clusters.push(comp);
+      });
+
+      if (clusters.length === 0) {
+        showToast('선으로 이어진 부서 그룹이 없습니다. 먼저 단자(⚡→●)를 연결하세요.', true);
+        return;
+      }
+
+      pushHistory(`[수평 정렬] 연결된 ${clusters.length}개 그룹 내부 수평 정렬`);
+
+      clusters.forEach((compIds) => {
+        const compSet = new Set(compIds);
+        const compNodes = appState.nodes.filter((n) => compSet.has(n.id));
+        const compConns = appState.connections.filter((c) => compSet.has(c.from) && compSet.has(c.to));
+
+        const minX = Math.min(...compNodes.map((n) => n.x));
+        const maxX = Math.max(...compNodes.map((n) => n.x + n.width));
+        const minY = Math.min(...compNodes.map((n) => n.y));
+        const centerX = (minX + maxX) / 2;
+
+        const inDeg = new Map();
+        const children = new Map();
+        compIds.forEach((id) => {
+          inDeg.set(id, 0);
+          children.set(id, []);
+        });
+        compConns.forEach((c) => {
+          inDeg.set(c.to, (inDeg.get(c.to) || 0) + 1);
+          children.get(c.from).push(c.to);
+        });
+
+        const levels = new Map();
+        const roots = compIds.filter((id) => (inDeg.get(id) || 0) === 0);
+        const startRoots = roots.length > 0 ? roots : [compIds[0]];
+        startRoots.forEach((r) => levels.set(r, 0));
+
+        const q = [...startRoots];
+        while (q.length > 0) {
+          const curr = q.shift();
+          const lvl = levels.get(curr) || 0;
+          (children.get(curr) || []).forEach((nxt) => {
+            levels.set(nxt, Math.max(levels.get(nxt) ?? 0, lvl + 1));
+            q.push(nxt);
+          });
+        }
+        compIds.forEach((id) => {
+          if (!levels.has(id)) levels.set(id, 0);
+        });
+
+        const byLevel = new Map();
+        compNodes.forEach((n) => {
+          const l = levels.get(n.id);
+          if (!byLevel.has(l)) byLevel.set(l, []);
+          byLevel.get(l).push(n);
+        });
+
+        const sortedLvls = Array.from(byLevel.keys()).sort((a, b) => a - b);
+        const hGap = 26;
+        const vGap = 64;
+        let curY = minY;
+
+        sortedLvls.forEach((l) => {
+          const row = byLevel.get(l).sort((a, b) => a.x - b.x);
+          const totalW = row.reduce((s, n) => s + n.width, 0) + hGap * (row.length - 1);
+          let curX = Math.round(centerX - totalW / 2);
+          row.forEach((n) => {
+            n.x = curX;
+            n.y = Math.round(curY);
+            curX += n.width + hGap;
+          });
+          curY += Math.max(...row.map((n) => n.height)) + vGap;
+        });
+      });
+
+      persistAll();
+      renderCanvas();
+      showToast(`연결된 ${clusters.length}개 그룹 내부 수평 정렬 완료`);
+    }
+
+    // -----------------------------------------
+    // 6. 뷰포트 줌 / 패닝 / 화면 맞춤
+    // -----------------------------------------
+    function clientToWorld(clientX, clientY) {
+      const rect = document.getElementById('canvasViewport').getBoundingClientRect();
+      return {
+        x: (clientX - rect.left - view.panX) / view.zoom,
+        y: (clientY - rect.top - view.panY) / view.zoom
+      };
+    }
+
+    function zoomAtClientPoint(targetZoom, clientX, clientY) {
+      const rect = document.getElementById('canvasViewport').getBoundingClientRect();
+      const clamped = Math.max(0.15, Math.min(2.0, Number(targetZoom.toFixed(3))));
+      if (clamped === view.zoom) return;
+      const px = clientX - rect.left;
+      const py = clientY - rect.top;
+      const ratio = clamped / view.zoom;
+      view.panX = px - (px - view.panX) * ratio;
+      view.panY = py - (py - view.panY) * ratio;
+      view.zoom = clamped;
+      applyViewTransform();
+    }
+
+    function stepZoom(delta) {
+      const rect = document.getElementById('canvasViewport').getBoundingClientRect();
+      zoomAtClientPoint(view.zoom + delta, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    }
+
+    function resetZoom() {
+      view.zoom = 1.0;
+      view.panX = 30;
+      view.panY = 20;
+      applyViewTransform();
+    }
+
+    function fitToScreen() {
+      const vp = document.getElementById('canvasViewport');
+      const items = [
+        ...appState.nodes.map((n) => ({ x1: n.x, y1: n.y, x2: n.x + n.width, y2: n.y + n.height })),
+        ...appState.zones.map((z) => ({ x1: z.x, y1: z.y, x2: z.x + z.width, y2: z.y + z.height }))
+      ];
+      if (items.length === 0) return;
+
+      const minX = Math.min(...items.map((i) => i.x1));
+      const minY = Math.min(...items.map((i) => i.y1));
+      const maxX = Math.max(...items.map((i) => i.x2));
+      const maxY = Math.max(...items.map((i) => i.y2));
+      const w = Math.max(200, maxX - minX);
+      const h = Math.max(200, maxY - minY);
+      const pad = 56;
+
+      const fitZ = Math.max(0.15, Math.min(1.1, Number(Math.min((vp.clientWidth - pad * 2) / w, (vp.clientHeight - pad * 2) / h).toFixed(2))));
+      view.zoom = fitZ;
+      view.panX = (vp.clientWidth - w * fitZ) / 2 - minX * fitZ;
+      view.panY = (vp.clientHeight - h * fitZ) / 2 - minY * fitZ;
+      applyViewTransform();
+    }
+
+    function applyViewTransform() {
+      const vp = document.getElementById('canvasViewport');
+      const world = document.getElementById('canvasWorld');
+      world.style.transform = `translate(${view.panX}px, ${view.panY}px) scale(${view.zoom})`;
+      vp.style.backgroundImage = 'radial-gradient(#cbd5e1 1.15px, transparent 1.15px)';
+      vp.style.backgroundSize = `${22 * view.zoom}px ${22 * view.zoom}px`;
+      vp.style.backgroundPosition = `${view.panX}px ${view.panY}px`;
+      document.getElementById('zoomLabel').textContent = `${Math.round(view.zoom * 100)}%`;
+    }
+
+    // -----------------------------------------
+    // 7. Pointer Events + 멀티터치 핀치 줌 + 드래그 제스처 엔진
+    // -----------------------------------------
+    function setupCanvasEvents() {
+      const vp = document.getElementById('canvasViewport');
+
+      // 마우스 휠 줌 (0.15 ~ 2.0)
+      vp.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.ctrlKey ? 1 - e.deltaY * 0.01 : e.deltaY < 0 ? 1.12 : 0.88;
+        zoomAtClientPoint(view.zoom * factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      vp.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        // 2손가락 멀티터치 핀치 줌 & 팬 진입
+        if (activePointers.size === 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+          gesture = {
+            kind: 'pinch',
+            startDist: Math.max(10, dist),
+            startZoom: view.zoom,
+            lastMidX: midX,
+            lastMidY: midY
+          };
+          return;
+        }
+
+        // [모드 2: 투명 사각형 배경 그리기]
+        if (toolMode === 'zone') {
+          const wp = clientToWorld(e.clientX, e.clientY);
+          const newZone = {
+            id: `zone_${Date.now()}`,
+            title: `그룹 영역 ${appState.zones.length + 1}`,
+            roleNote: '역할 메모를 입력하세요',
+            x: Math.round(wp.x),
+            y: Math.round(wp.y),
+            width: 40,
+            height: 40,
+            color: defaultZoneColor,
+            opacity: defaultZoneOpacity,
+            blendMode: defaultZoneBlend
+          };
+          pushHistory(`[영역 추가] '${newZone.title}' 생성`);
+          appState.zones.push(newZone);
+          selectedEntity = { type: 'zone', id: newZone.id };
+          gesture = {
+            kind: 'draw-zone',
+            zoneId: newZone.id,
+            originX: wp.x,
+            originY: wp.y
+          };
+          renderAll();
+          return;
+        }
+
+        // [모드 3: 폰트 텍스트 메모 추가]
+        if (toolMode === 'text') {
+          const wp = clientToWorld(e.clientX, e.clientY);
+          const newMemo = {
+            id: `memo_${Date.now()}`,
+            text: '여기에 그룹/구역 역할 메모를 입력하세요',
+            x: Math.round(wp.x),
+            y: Math.round(wp.y),
+            fontSize: 15,
+            fontWeight: '700',
+            color: '#0f172a',
+            hasBg: true
+          };
+          pushHistory('[메모 추가] 캔버스 역할 텍스트 추가');
+          appState.memos.push(newMemo);
+          selectedEntity = { type: 'memo', id: newMemo.id };
+          setToolMode('select');
+          rightTab = 'edit';
+          persistAll();
+          renderAll();
+          showToast('텍스트 메모가 추가되었습니다. 우측 편집창에서 폰트와 내용을 수정하세요.');
+          return;
+        }
+
+        // [모드 1: 기본 선택·이동·배선] - 하위 요소 위가 아닌 빈 배경 클릭 시 캔버스 패닝
+        if (
+          e.target.closest('.dept-card') ||
+          e.target.closest('.zone-box') ||
+          e.target.closest('.memo-node') ||
+          e.target.closest('.port-out') ||
+          e.target.closest('.wire-hit') ||
+          e.target.closest('.wire-badge')
+        ) {
+          return;
+        }
+
+        gesture = {
+          kind: 'pan',
+          startX: e.clientX,
+          startY: e.clientY,
+          origPanX: view.panX,
+          origPanY: view.panY
+        };
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (activePointers.has(e.pointerId)) {
+          activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        }
+        if (!gesture) return;
+
+        // 멀티터치 핀치 줌
+        if (gesture.kind === 'pinch' && activePointers.size >= 2) {
+          const pts = Array.from(activePointers.values());
+          const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+          const midX = (pts[0].x + pts[1].x) / 2;
+          const midY = (pts[0].y + pts[1].y) / 2;
+
+          view.panX += midX - gesture.lastMidX;
+          view.panY += midY - gesture.lastMidY;
+          gesture.lastMidX = midX;
+          gesture.lastMidY = midY;
+
+          const targetZ = gesture.startZoom * (dist / gesture.startDist);
+          zoomAtClientPoint(targetZ, midX, midY);
+          return;
+        }
+
+        if (gesture.kind === 'pan') {
+          view.panX = gesture.origPanX + (e.clientX - gesture.startX);
+          view.panY = gesture.origPanY + (e.clientY - gesture.startY);
+          applyViewTransform();
+        } else if (gesture.kind === 'drag-node') {
+          const node = appState.nodes.find((n) => n.id === gesture.nodeId);
+          if (!node) return;
+          node.x = Math.round(gesture.origX + (e.clientX - gesture.startX) / view.zoom);
+          node.y = Math.round(gesture.origY + (e.clientY - gesture.startY) / view.zoom);
+          renderCanvas();
+        } else if (gesture.kind === 'resize-node') {
+          const node = appState.nodes.find((n) => n.id === gesture.nodeId);
+          if (!node) return;
+          node.width = Math.max(150, Math.min(480, Math.round(gesture.origW + (e.clientX - gesture.startX) / view.zoom)));
+          node.height = Math.max(88, Math.min(400, Math.round(gesture.origH + (e.clientY - gesture.startY) / view.zoom)));
+          renderCanvas();
+        } else if (gesture.kind === 'draw-zone') {
+          const z = appState.zones.find((item) => item.id === gesture.zoneId);
+          if (!z) return;
+          const wp = clientToWorld(e.clientX, e.clientY);
+          z.x = Math.round(Math.min(gesture.originX, wp.x));
+          z.y = Math.round(Math.min(gesture.originY, wp.y));
+          z.width = Math.max(60, Math.round(Math.abs(wp.x - gesture.originX)));
+          z.height = Math.max(50, Math.round(Math.abs(wp.y - gesture.originY)));
+          renderZones();
+        } else if (gesture.kind === 'drag-zone') {
+          const z = appState.zones.find((item) => item.id === gesture.zoneId);
+          if (!z) return;
+          z.x = Math.round(gesture.origX + (e.clientX - gesture.startX) / view.zoom);
+          z.y = Math.round(gesture.origY + (e.clientY - gesture.startY) / view.zoom);
+          renderZones();
+        } else if (gesture.kind === 'resize-zone') {
+          const z = appState.zones.find((item) => item.id === gesture.zoneId);
+          if (!z) return;
+          z.width = Math.max(80, Math.round(gesture.origW + (e.clientX - gesture.startX) / view.zoom));
+          z.height = Math.max(60, Math.round(gesture.origH + (e.clientY - gesture.startY) / view.zoom));
+          renderZones();
+        } else if (gesture.kind === 'drag-memo') {
+          const m = appState.memos.find((item) => item.id === gesture.memoId);
+          if (!m) return;
+          m.x = Math.round(gesture.origX + (e.clientX - gesture.startX) / view.zoom);
+          m.y = Math.round(gesture.origY + (e.clientY - gesture.startY) / view.zoom);
+          renderMemos();
+        } else if (gesture.kind === 'wire') {
+          const wp = clientToWorld(e.clientX, e.clientY);
+          gesture.currX = wp.x;
+          gesture.currY = wp.y;
+          let snapped = null;
+          for (const n of appState.nodes) {
+            if (n.id === gesture.fromId) continue;
+            const inX = n.x + n.width / 2;
+            const inY = n.y;
+            if (Math.hypot(wp.x - inX, wp.y - inY) < 34) {
+              snapped = n.id;
+              break;
+            }
+          }
+          hoverInputNodeId = snapped;
+          renderWires();
+          renderCards();
+        }
+      });
+
+      const endPointer = (e) => {
+        activePointers.delete(e.pointerId);
+        if (!gesture) return;
+
+        if (gesture.kind === 'draw-zone') {
+          const z = appState.zones.find((item) => item.id === gesture.zoneId);
+          if (z && z.width < 80 && z.height < 60) {
+            z.width = 280;
+            z.height = 190;
+          }
+          setToolMode('select');
+          rightTab = 'edit';
+          persistAll();
+          renderAll();
+          showToast('투명 그룹 영역이 생성되었습니다. 겹치면 색상이 혼합됩니다.');
+        } else if (gesture.kind === 'wire') {
+          if (hoverInputNodeId) {
+            connectNodes(gesture.fromId, hoverInputNodeId);
+          }
+          hoverInputNodeId = null;
+        } else if (
+          ['drag-node', 'resize-node', 'drag-zone', 'resize-zone', 'drag-memo'].includes(gesture.kind)
+        ) {
+          persistAll();
+          renderInspector();
+        }
+
+        gesture = null;
+        renderWires();
+        renderCards();
+      };
+
+      window.addEventListener('pointerup', endPointer);
+      window.addEventListener('pointercancel', endPointer);
+
+      // Delete 키로 선택 배선/영역/메모 빠른 삭제
+      window.addEventListener('keydown', (e) => {
+        if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (selectedEntity?.type === 'wire') {
+            e.preventDefault();
+            deleteSelectedWire();
+          }
+        }
+      });
+    }
+
+    // -----------------------------------------
+    // 8. 배선 연결 및 단선 로직
+    // -----------------------------------------
+    function connectNodes(fromId, toId) {
+      if (fromId === toId) return;
+      const fromN = appState.nodes.find((n) => n.id === fromId);
+      const toN = appState.nodes.find((n) => n.id === toId);
+      if (!fromN || !toN) return;
+
+      if (appState.connections.some((c) => c.from === fromId && c.to === toId)) {
+        showToast('이미 연결된 라인입니다.', true);
+        return;
+      }
+
+      // 순환 회로 방지
+      const visited = new Set([toId]);
+      const stack = [toId];
+      while (stack.length > 0) {
+        const curr = stack.pop();
+        if (curr === fromId) {
+          showToast('순환 회로(역방향 루프)는 연결할 수 없습니다.', true);
+          return;
+        }
+        appState.connections.forEach((c) => {
+          if (c.from === curr && !visited.has(c.to)) {
+            visited.add(c.to);
+            stack.push(c.to);
+          }
+        });
+      }
+
+      pushHistory(`[회로 연결] [${fromN.name}] ──▶ [${toN.name}]`);
+      appState.connections.push({
+        id: `conn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        from: fromId,
+        to: toId
+      });
+      persistAll();
+      renderAll();
+      showToast(`[${fromN.name}] → [${toN.name}] 배선 연결 완료`);
+    }
+
+    function deleteSelectedWire() {
+      if (selectedEntity?.type !== 'wire') return;
+      const conn = appState.connections.find((c) => c.id === selectedEntity.id);
+      if (!conn) return;
+      pushHistory('[배선 단선] 선택 연결선 해제');
+      appState.connections = appState.connections.filter((c) => c.id !== conn.id);
+      selectedEntity = { type: 'node', id: appState.nodes[0]?.id || 'node_exec' };
+      persistAll();
+      renderAll();
+      showToast('선택한 연결선이 단선되었습니다.');
+    }
+
+    // -----------------------------------------
+    // 9. 렌더링 엔진 (영역 / 배선 / 메모 / 카드 / 우측 인스펙터)
+    // -----------------------------------------
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace('#', '');
+      const bigint = parseInt(clean, 16);
+      const r = (bigint >> 16) & 255;
+      const g = (bigint >> 8) & 255;
+      const b = bigint & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function renderZones() {
+      const layer = document.getElementById('zonesLayer');
+      layer.innerHTML = '';
+
+      appState.zones.forEach((z) => {
+        const isSel = selectedEntity?.type === 'zone' && selectedEntity.id === z.id;
+        const div = document.createElement('div');
+        div.className = `zone-box${isSel ? ' selected' : ''}`;
+        div.style.left = `${z.x}px`;
+        div.style.top = `${z.y}px`;
+        div.style.width = `${z.width}px`;
+        div.style.height = `${z.height}px`;
+        div.style.backgroundColor = hexToRgba(z.color, z.opacity);
+        div.style.borderColor = z.color;
+        div.style.mixBlendMode = z.blendMode || 'multiply';
+
+        div.innerHTML = `
+          <div class="zone-header">
+            <span class="zone-label-badge">
+              <span style="width:9px;height:9px;border-radius:50%;background:${z.color};display:inline-block;"></span>
+              <span>${escapeHtml(z.title)}</span>
+            </span>
+          </div>
+          ${z.roleNote ? `<div class="zone-role-caption">${escapeHtml(z.roleNote)}</div>` : ''}
+          <div class="zone-resize-handle" title="크기 조절">◢</div>
+        `;
+
+        div.addEventListener('pointerdown', (e) => {
+          if (toolMode !== 'select') return;
+          e.stopPropagation();
+          selectedEntity = { type: 'zone', id: z.id };
+          rightTab = 'edit';
+          pushHistory();
+
+          if (e.target.closest('.zone-resize-handle')) {
+            gesture = {
+              kind: 'resize-zone',
+              zoneId: z.id,
+              startX: e.clientX,
+              startY: e.clientY,
+              origW: z.width,
+              origH: z.height
+            };
+          } else {
+            gesture = {
+              kind: 'drag-zone',
+              zoneId: z.id,
+              startX: e.clientX,
+              startY: e.clientY,
+              origX: z.x,
+              origY: z.y
+            };
+          }
+          renderAll();
+        });
+
+        layer.appendChild(div);
+      });
+    }
+
+    function renderWires() {
+      const svg = document.getElementById('wiresSvg');
+      const analysis = analyzeCircuit();
+
+      const buildPath = (x1, y1, x2, y2) => {
+        const offset = Math.max(44, Math.abs(y2 - y1) * 0.5);
+        return `M ${x1} ${y1} C ${x1} ${y1 + offset}, ${x2} ${y2 - offset}, ${x2} ${y2}`;
+      };
+
+      let html = `
+        <defs>
+          <marker id="mkOn" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#f59e0b"></path>
+          </marker>
+          <marker id="mkOff" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+            <path d="M0,1 L7,4 L0,7 Z" fill="#94a3b8"></path>
+          </marker>
+        </defs>
+      `;
+
+      appState.connections.forEach((conn) => {
+        const fromN = appState.nodes.find((n) => n.id === conn.from);
+        const toN = appState.nodes.find((n) => n.id === conn.to);
+        if (!fromN || !toN) return;
+
+        const x1 = fromN.x + fromN.width / 2;
+        const y1 = fromN.y + fromN.height;
+        const x2 = toN.x + toN.width / 2;
+        const y2 = toN.y;
+        const d = buildPath(x1, y1, x2, y2);
+
+        const isOn = analysis.energizedConns.has(conn.id);
+        const isSel = selectedEntity?.type === 'wire' && selectedEntity.id === conn.id;
+        const cType = analysis.connTypes.get(conn.id);
+        const midX = (x1 + x2) / 2;
+        const midY = (y1 + y2) / 2;
+        const pillColor = isSel ? '#e11d48' : isOn ? (cType === 'parallel' ? '#4f46e5' : '#d97706') : '#64748b';
+
+        html += `
+          <g data-wire-id="${conn.id}">
+            <path class="wire-hit" d="${d}" fill="none" stroke="transparent" stroke-width="18"></path>
+            <path d="${d}" fill="none" stroke="${isSel ? '#e11d48' : isOn ? '#fde68a' : '#cbd5e1'}" stroke-width="${isSel ? 5 : isOn ? 4.5 : 2.5}"></path>
+            ${
+              isOn && !isSel
+                ? `<path class="wire-flow" d="${d}" fill="none" stroke="#f59e0b" stroke-width="2.5" marker-end="url(#mkOn)"></path>`
+                : !isSel
+                ? `<path d="${d}" fill="none" stroke="#94a3b8" stroke-width="2" marker-end="url(#mkOff)"></path>`
+                : ''
+            }
+            <g class="wire-badge" transform="translate(${midX}, ${midY})">
+              <rect x="-18" y="-9" width="36" height="18" rx="5" fill="${pillColor}"></rect>
+              <text text-anchor="middle" dominant-baseline="central" fill="#ffffff" font-size="9.5" font-weight="800">
+                ${isSel ? '단선×' : cType === 'parallel' ? '병렬' : '직렬'}
+              </text>
+            </g>
+          </g>
+        `;
+      });
+
+      if (gesture && gesture.kind === 'wire') {
+        const d = buildPath(gesture.startX, gesture.startY, gesture.currX, gesture.currY);
+        html += `<path d="${d}" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"></path>`;
+      }
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('g[data-wire-id]').forEach((g) => {
+        g.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+          selectedEntity = { type: 'wire', id: g.dataset.wireId };
+          renderAll();
+        });
+      });
+
+      const discBtn = document.getElementById('disconnectWireBtn');
+      discBtn.style.display = selectedEntity?.type === 'wire' ? 'inline-flex' : 'none';
+    }
+
+    function renderMemos() {
+      const layer = document.getElementById('memosLayer');
+      layer.innerHTML = '';
+
+      appState.memos.forEach((m) => {
+        const isSel = selectedEntity?.type === 'memo' && selectedEntity.id === m.id;
+        const div = document.createElement('div');
+        div.className = `memo-node${m.hasBg ? ' has-bg' : ''}${isSel ? ' selected' : ''}`;
+        div.style.left = `${m.x}px`;
+        div.style.top = `${m.y}px`;
+        div.style.fontSize = `${m.fontSize || 14}px`;
+        div.style.fontWeight = m.fontWeight || '700';
+        div.style.color = m.color || '#0f172a';
+        div.textContent = m.text;
+
+        div.addEventListener('pointerdown', (e) => {
+          if (toolMode !== 'select') return;
+          e.stopPropagation();
+          selectedEntity = { type: 'memo', id: m.id };
+          rightTab = 'edit';
+          pushHistory();
+          gesture = {
+            kind: 'drag-memo',
+            memoId: m.id,
+            startX: e.clientX,
+            startY: e.clientY,
+            origX: m.x,
+            origY: m.y
+          };
+          renderAll();
+        });
+
+        layer.appendChild(div);
+      });
+    }
+
+    function renderCards() {
+      const layer = document.getElementById('cardsLayer');
+      layer.innerHTML = '';
+      const analysis = analyzeCircuit();
+      const query = (document.getElementById('searchInput')?.value || '').trim().toLowerCase();
+
+      appState.nodes.forEach((node) => {
+        const isSel = selectedEntity?.type === 'node' && selectedEntity.id === node.id;
+        const isOn = analysis.energizedNodes.has(node.id);
+        const role = analysis.nodeRoles.get(node.id);
+        const isMatch =
+          !query ||
+          node.name.toLowerCase().includes(query) ||
+          node.members.some((m) => m.name.toLowerCase().includes(query));
+
+        const card = document.createElement('div');
+        card.className = `dept-card${isOn ? ' energized' : ''}${isSel ? ' selected' : ''}${!isMatch ? ' dimmed' : ''}`;
+        card.style.left = `${node.x}px`;
+        card.style.top = `${node.y}px`;
+        card.style.width = `${node.width}px`;
+        card.style.height = `${node.height}px`;
+        if (isOn && !isSel) card.style.borderColor = node.color || '#4f46e5';
+
+        let roleBadge = '';
+        if (role === 'source') roleBadge = '<span class="badge-circuit badge-source">전원ON</span>';
+        else if (role === 'series') roleBadge = '<span class="badge-circuit badge-series">직렬</span>';
+        else if (role === 'parallel') roleBadge = '<span class="badge-circuit badge-parallel">병렬</span>';
+
+        const chipsHtml =
+          node.members.length === 0
+            ? '<span style="font-size:10px;color:#94a3b8;">인원 0명</span>'
+            : node.members
+                .map(
+                  (m) => `
+                <span class="member-chip">
+                  <span class="member-dot" style="background:${m.employmentType === '파견직' ? '#f59e0b' : node.color}"></span>
+                  <span>${escapeHtml(m.name)}</span>
+                </span>
+              `
+                )
+                .join('');
+
+        card.innerHTML = `
+          ${
+            !node.isRootSource
+              ? `<div class="port-in${isOn ? ' energized' : ''}${hoverInputNodeId === node.id ? ' snap-hover' : ''}" title="상단 입력 단자">
+                  <span class="port-in-dot"></span>
+                 </div>`
+              : ''
+          }
+          <div class="card-top-bar" style="background:${node.color}"></div>
+          <div class="card-body">
+            <div class="card-header-row">
+              <div class="card-title-wrap">
+                <span class="power-dot${isOn ? ' on' : ''}"></span>
+                <span class="card-title">${escapeHtml(node.name)}</span>
+              </div>
+              <div class="card-badges">
+                ${roleBadge}
+                <span class="badge-count">${node.members.length}명</span>
+              </div>
+            </div>
+            <div class="card-members">${chipsHtml}</div>
+          </div>
+          <div class="port-out${isOn ? ' energized' : ''}" title="드래그하여 다른 부서 상단 단자에 선 연결">⚡</div>
+          <div class="card-resize-handle" title="크기 조절">◢</div>
+        `;
+
+        card.addEventListener('pointerdown', (e) => {
+          if (toolMode !== 'select') return;
+          e.stopPropagation();
+          selectedEntity = { type: 'node', id: node.id };
+          rightTab = 'edit';
+
+          if (e.target.closest('.port-out')) {
+            const sx = node.x + node.width / 2;
+            const sy = node.y + node.height;
+            gesture = {
+              kind: 'wire',
+              fromId: node.id,
+              startX: sx,
+              startY: sy,
+              currX: sx,
+              currY: sy + 20
+            };
+          } else if (e.target.closest('.card-resize-handle')) {
+            pushHistory();
+            gesture = {
+              kind: 'resize-node',
+              nodeId: node.id,
+              startX: e.clientX,
+              startY: e.clientY,
+              origW: node.width,
+              origH: node.height
+            };
+          } else {
+            pushHistory();
+            gesture = {
+              kind: 'drag-node',
+              nodeId: node.id,
+              startX: e.clientX,
+              startY: e.clientY,
+              origX: node.x,
+              origY: node.y
+            };
+          }
+          renderAll();
+        });
+
+        layer.appendChild(card);
+      });
+
+      const totalHeadcount = appState.nodes.reduce((s, n) => s + n.members.length, 0);
+      document.getElementById('circuitStatsText').textContent =
+        `총 ${totalHeadcount}명 · 통전 ${analysis.energizedNodes.size}/${appState.nodes.length}부서 · 영역 ${appState.zones.length}개`;
+    }
+
+    function renderCanvas() {
+      applyViewTransform();
+      renderZones();
+      renderWires();
+      renderMemos();
+      renderCards();
+    }
+
+    // -----------------------------------------
+    // 10. 우측 멀티창 인스펙터 렌더링
+    // -----------------------------------------
+    function renderPlansList() {
+      const listEl = document.getElementById('plansList');
+      document.getElementById('savedPlansCount').textContent = savedPlans.length;
+      const nextSlot = getNextAvailableSlot();
+      document.getElementById('savePlanBtnLabel').textContent = `💾 조직도 저장 (${nextSlot})`;
+      document.getElementById('quickSaveSlotBtn').textContent = `+ ${nextSlot} 저장`;
+
+      const badge = document.getElementById('activePlanBadge');
+      const curPlan = savedPlans.find((p) => p.id === activePlanId);
+      badge.innerHTML = `시안: <strong>${
+        activePlanId === 'initial' ? '초기 원안' : curPlan ? `${curPlan.slot} (${escapeHtml(curPlan.title)})` : '편집 중'
+      }</strong>`;
+
+      let html = `
+        <div class="plan-item${activePlanId === 'initial' ? ' active' : ''}">
+          <span class="plan-slot-tag">원안</span>
+          <div class="plan-info">
+            <div class="plan-name">초기 조직도 원안 (19명)</div>
+          </div>
+          <div class="plan-btns">
+            <button class="mini-btn" onclick="restoreInitialPlan()">불러오기</button>
+          </div>
+        </div>
+      `;
+
+      if (remoteLiveBoardCache) {
+        html += `
+          <div class="plan-item${activePlanId === 'live' ? ' active' : ''}" style="border-color:#10b981;">
+            <span class="plan-slot-tag" style="background:#059669;color:#fff;border-color:#059669;">실시간</span>
+            <div class="plan-info">
+              <div class="plan-name">${escapeHtml(remoteLiveBoardCache.author)}님의 공유 보드</div>
+              <div class="plan-meta">최근 업데이트 ${escapeHtml(remoteLiveBoardCache.updatedAt || '')}</div>
+            </div>
+            <div class="plan-btns">
+              <button class="mini-btn apply" onclick="loadRemoteLiveBoard()">가져오기</button>
+            </div>
+          </div>
+        `;
+      }
+
+      savedPlans.forEach((p) => {
+        const isAct = activePlanId === p.id;
+        const commentCount = Array.isArray(p.comments) ? p.comments.length : 0;
+        html += `
+          <div class="plan-item${isAct ? ' active' : ''}">
+            <span class="plan-slot-tag">${escapeHtml(p.slot)}</span>
+            <div class="plan-info">
+              <div class="plan-name">${escapeHtml(p.title)}</div>
+              <div class="plan-meta">제안: ${escapeHtml(p.author || '팀원')} · ${p.totalMembers}명 · 영역 ${p.zoneCount} · 의견 ${commentCount}개 · ${p.savedAt}</div>
+            </div>
+            <div class="plan-btns">
+              <button class="mini-btn apply" onclick="applySavedPlan('${p.id}')">적용</button>
+              <button class="mini-btn" onclick="addCommentToPlan('${p.id}')" title="이 시안에 의견/아이디어 남기기">💬</button>
+              <button class="mini-btn" onclick="overwriteSavedPlan('${p.id}')" title="현재 상태로 덮어쓰기">갱신</button>
+              <button class="mini-btn del" onclick="deleteSavedPlan('${p.id}')" title="삭제">✕</button>
+            </div>
+          </div>
+        `;
+      });
+
+      listEl.innerHTML = html;
+    }
+
+    function setRightTab(tab) {
+      rightTab = tab;
+      document.querySelectorAll('.tab-btn').forEach((b) => {
+        b.classList.toggle('active', b.dataset.rtab === tab);
+      });
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const body = document.getElementById('inspectorBody');
+
+      if (rightTab === 'edit') {
+        // 1) 반투명 사각형 영역(Zone) 선택 시 편집기
+        if (selectedEntity?.type === 'zone') {
+          const z = appState.zones.find((item) => item.id === selectedEntity.id);
+          if (z) {
+            body.innerHTML = `
+              <div class="panel-card">
+                <div class="panel-card-header">
+                  <span>⬜ 투명 그룹 영역 (Zone) 설정</span>
+                  <button class="mini-btn del" onclick="deleteSelectedZone('${z.id}')">영역 삭제</button>
+                </div>
+                <div>
+                  <label class="field-label">그룹 영역 명칭</label>
+                  <input type="text" class="input-ctrl" value="${escapeHtml(z.title)}" oninput="updateZoneField('${z.id}', 'title', this.value)" />
+                </div>
+                <div>
+                  <label class="field-label">역할 설명 메모 (영역 하단 표시)</label>
+                  <textarea class="textarea-ctrl" rows="2" oninput="updateZoneField('${z.id}', 'roleNote', this.value)">${escapeHtml(z.roleNote || '')}</textarea>
+                </div>
+                <div>
+                  <label class="field-label">투명 배경 색상 (겹치면 교집합 색조합 생성)</label>
+                  <div class="color-swatches">
+                    ${ZONE_PALETTE.map(
+                      (c) => `<button type="button" class="swatch-btn${z.color === c.hex ? ' active' : ''}" style="background:${c.hex}" onclick="updateZoneField('${z.id}', 'color', '${c.hex}')" title="${c.label}"></button>`
+                    ).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">배경 투명도 (${Math.round(z.opacity * 100)}%)</label>
+                  <input type="range" min="0.08" max="0.72" step="0.02" value="${z.opacity}" style="width:100%" oninput="updateZoneField('${z.id}', 'opacity', Number(this.value))" />
+                </div>
+                <div>
+                  <label class="field-label">교집합 색조합 블렌드 모드</label>
+                  <select class="select-ctrl" onchange="updateZoneField('${z.id}', 'blendMode', this.value)">
+                    <option value="multiply" ${z.blendMode === 'multiply' ? 'selected' : ''}>곱하기 (Multiply - 진한 교집합 색조합)</option>
+                    <option value="normal" ${z.blendMode === 'normal' ? 'selected' : ''}>일반 투명 겹침 (Normal)</option>
+                    <option value="darken" ${z.blendMode === 'darken' ? 'selected' : ''}>어둡게 비교 (Darken)</option>
+                  </select>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">가로 크기 (${z.width}px)</label>
+                    <input type="range" min="100" max="1100" value="${z.width}" style="width:100%" oninput="updateZoneField('${z.id}', 'width', Number(this.value))" />
+                  </div>
+                  <div>
+                    <label class="field-label">세로 크기 (${z.height}px)</label>
+                    <input type="range" min="80" max="800" value="${z.height}" style="width:100%" oninput="updateZoneField('${z.id}', 'height', Number(this.value))" />
+                  </div>
+                </div>
+              </div>
+            `;
+            return;
+          }
+        }
+
+        // 2) 자유 폰트 텍스트 메모 선택 시 편집기
+        if (selectedEntity?.type === 'memo') {
+          const m = appState.memos.find((item) => item.id === selectedEntity.id);
+          if (m) {
+            body.innerHTML = `
+              <div class="panel-card">
+                <div class="panel-card-header">
+                  <span>🔤 폰트 메모 / 역할 설명 편집</span>
+                  <button class="mini-btn del" onclick="deleteSelectedMemo('${m.id}')">메모 삭제</button>
+                </div>
+                <div>
+                  <label class="field-label">메모 내용 (엔터 줄바꿈 가능)</label>
+                  <textarea class="textarea-ctrl" rows="3" oninput="updateMemoField('${m.id}', 'text', this.value)">${escapeHtml(m.text)}</textarea>
+                </div>
+                <div class="grid-2">
+                  <div>
+                    <label class="field-label">폰트 크기 (${m.fontSize}px)</label>
+                    <input type="range" min="11" max="36" value="${m.fontSize}" style="width:100%" oninput="updateMemoField('${m.id}', 'fontSize', Number(this.value))" />
+                  </div>
+                  <div>
+                    <label class="field-label">글자 굵기</label>
+                    <select class="select-ctrl" onchange="updateMemoField('${m.id}', 'fontWeight', this.value)">
+                      <option value="500" ${m.fontWeight === '500' ? 'selected' : ''}>보통 (500)</option>
+                      <option value="700" ${m.fontWeight === '700' ? 'selected' : ''}>굵게 (700)</option>
+                      <option value="900" ${m.fontWeight === '900' ? 'selected' : ''}>아주 굵게 (900)</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">글자 색상</label>
+                  <div class="color-swatches">
+                    ${['#0f172a', '#2563eb', '#059669', '#7c3aed', '#d97706', '#e11d48'].map(
+                      (c) => `<button type="button" class="swatch-btn${m.color === c ? ' active' : ''}" style="background:${c}" onclick="updateMemoField('${m.id}', 'color', '${c}')"></button>`
+                    ).join('')}
+                  </div>
+                </div>
+                <div>
+                  <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
+                    <input type="checkbox" ${m.hasBg ? 'checked' : ''} onchange="updateMemoField('${m.id}', 'hasBg', this.checked)" />
+                    <span>반투명 흰색 말풍선 배경 박스 표시</span>
+                  </label>
+                </div>
+              </div>
+            `;
+            return;
+          }
+        }
+
+        // 3) 기본 부서 카드 편집기
+        const node =
+          (selectedEntity?.type === 'node' && appState.nodes.find((n) => n.id === selectedEntity.id)) ||
+          appState.nodes[0];
+        if (!node) return;
+
+        const otherNodesOptions = appState.nodes
+          .filter((n) => n.id !== node.id)
+          .map((n) => `<option value="${n.id}">[${escapeHtml(n.name)}](으)로 이동</option>`)
+          .join('');
+
+        const membersHtml =
+          node.members.length === 0
+            ? '<div style="text-align:center;padding:12px;font-size:11.5px;color:#94a3b8;background:#f8fafc;border-radius:7px;">소속 인원 0명</div>'
+            : node.members
+                .map(
+                  (m) => `
+                <div class="member-row">
+                  <div class="member-row-top">
+                    <input type="text" class="input-ctrl" style="padding:4px 7px;" value="${escapeHtml(m.name)}" oninput="updateMemberField('${node.id}', '${m.id}', 'name', this.value)" />
+                    <select class="select-ctrl" style="width:86px;padding:4px;" onchange="updateMemberField('${node.id}', '${m.id}', 'employmentType', this.value)">
+                      ${EMPLOYMENT_TYPES.map((et) => `<option value="${et}" ${m.employmentType === et ? 'selected' : ''}>${et}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div class="member-row-bottom">
+                    <select class="select-ctrl" style="padding:4px;font-size:11px;color:#475569;" onchange="if(this.value) transferMember('${node.id}', '${m.id}', this.value)">
+                      <option value="" selected disabled>타 부서로 인력 이동...</option>
+                      ${otherNodesOptions}
+                    </select>
+                    <button type="button" class="mini-btn del" onclick="removeMember('${node.id}', '${m.id}')">제외</button>
+                  </div>
+                </div>
+              `
+                )
+                .join('');
+
+        body.innerHTML = `
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <span>🏢 부서 카드 설정</span>
+              ${!node.isRootSource ? `<button class="mini-btn del" onclick="deleteNode('${node.id}')">카드 삭제</button>` : ''}
+            </div>
+            <div>
+              <label class="field-label">부서명</label>
+              <input type="text" class="input-ctrl" value="${escapeHtml(node.name)}" oninput="updateNodeField('${node.id}', 'name', this.value)" />
+            </div>
+            <div class="grid-2">
+              <div>
+                <label class="field-label">가로 너비 (${node.width}px)</label>
+                <input type="range" min="150" max="460" value="${node.width}" style="width:100%" oninput="updateNodeField('${node.id}', 'width', Number(this.value))" />
+              </div>
+              <div>
+                <label class="field-label">세로 높이 (${node.height}px)</label>
+                <input type="range" min="88" max="380" value="${node.height}" style="width:100%" oninput="updateNodeField('${node.id}', 'height', Number(this.value))" />
+              </div>
+            </div>
+            <div>
+              <label class="field-label">상단 구분 컬러</label>
+              <div class="color-swatches">
+                ${['#0f172a', '#4f46e5', '#2563eb', '#059669', '#f59e0b', '#e11d48', '#7c3aed'].map(
+                  (c) => `<button type="button" class="swatch-btn${node.color === c ? ' active' : ''}" style="background:${c}" onclick="updateNodeField('${node.id}', 'color', '${c}')"></button>`
+                ).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <span>👥 소속 인원 (${node.members.length}명)</span>
+            </div>
+            ${membersHtml}
+            <form onsubmit="addMemberToNode(event, '${node.id}')" style="display:flex;gap:5px;margin-top:4px;">
+              <input type="text" id="newMemberNameInput" class="input-ctrl" style="padding:5px 7px;" placeholder="신규 인원 성명" />
+              <select id="newMemberTypeInput" class="select-ctrl" style="width:82px;padding:5px;">
+                ${EMPLOYMENT_TYPES.map((et) => `<option value="${et}">${et}</option>`).join('')}
+              </select>
+              <button type="submit" class="btn btn-primary" style="padding:5px 9px;">추가</button>
+            </form>
+          </div>
+        `;
+      } else if (rightTab === 'batch') {
+        const selectable = appState.nodes.filter((n) => !n.isRootSource);
+        body.innerHTML = `
+          <div class="panel-card">
+            <div class="panel-card-header">
+              <span>다중 부서 선택 (${checkedNodeIds.length}개 선택됨)</span>
+              ${checkedNodeIds.length > 0 ? `<button class="mini-btn" onclick="checkedNodeIds=[];renderInspector()">해제</button>` : ''}
+            </div>
+            <div style="display:flex;flex-direction:column;gap:4px;max-height:220px;overflow-y:auto;">
+              ${selectable
+                .map((n) => {
+                  const chk = checkedNodeIds.includes(n.id);
+                  return `
+                  <label style="display:flex;align-items:center;justify-content:space-between;padding:6px 8px;border:1px solid ${chk ? '#4f46e5' : '#e2e8f0'};background:${chk ? '#eef2ff' : '#fff'};border-radius:7px;font-size:12px;font-weight:700;cursor:pointer;">
+                    <span style="display:flex;align-items:center;gap:6px;">
+                      <input type="checkbox" ${chk ? 'checked' : ''} onchange="toggleCheckNode('${n.id}')" />
+                      <span>${escapeHtml(n.name)}</span>
+                    </span>
+                    <span style="font-size:11px;color:#64748b;">${n.members.length}명</span>
+                  </label>
+                `;
+                })
+                .join('')}
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header"><span>1. 투명 그룹 영역 + 상위 본부 병렬 묶기</span></div>
+            <input type="text" id="batchGroupInput" class="input-ctrl" value="신규 사업본부" placeholder="본부/그룹명 입력" />
+            <button class="btn btn-primary" style="justify-content:center;" onclick="executeBatchGroup()">
+              선택 부서 병렬 그룹화 + 투명 배경 자동 생성
+            </button>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header"><span>2. 단일 부서로 통합 병합</span></div>
+            <input type="text" id="batchMergeInput" class="input-ctrl" placeholder="통합 부서명 (미입력 시 첫 부서명)" />
+            <button class="btn btn-emerald" style="justify-content:center;" onclick="executeBatchMerge()">
+              선택 부서 인원 통합 병합
+            </button>
+          </div>
+        `;
+      } else {
+        const analysis = analyzeCircuit();
+        const total = appState.nodes.reduce((s, n) => s + n.members.length, 0);
+        body.innerHTML = `
+          <div class="grid-2">
+            <div class="panel-card" style="align-items:center;text-align:center;">
+              <span style="font-size:11px;color:#64748b;font-weight:700;">통전 연결 부서</span>
+              <strong style="font-size:16px;color:#d97706;">${analysis.energizedNodes.size} / ${appState.nodes.length}개</strong>
+            </div>
+            <div class="panel-card" style="align-items:center;text-align:center;">
+              <span style="font-size:11px;color:#64748b;font-weight:700;">투명 영역 / 메모</span>
+              <strong style="font-size:16px;color:#4f46e5;">${appState.zones.length}개 / ${appState.memos.length}개</strong>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-card-header"><span>최근 작업 로그</span></div>
+            <div style="display:flex;flex-direction:column;gap:5px;">
+              ${activityLogs
+                .map(
+                  (l) => `
+                <div style="padding:6px 8px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:7px;font-size:11px;">
+                  <div style="font-size:10px;color:#94a3b8;">${l.time}</div>
+                  <div style="font-weight:600;color:#334155;">${escapeHtml(l.msg)}</div>
+                </div>
+              `
+                )
+                .join('')}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    function renderAll() {
+      renderCanvas();
+      renderPlansList();
+      renderInspector();
+    }
+
+    // -----------------------------------------
+    // 11. 요소 편집 핸들러 함수들
+    // -----------------------------------------
+    function updateNodeField(nodeId, field, value) {
+      const node = appState.nodes.find((n) => n.id === nodeId);
+      if (!node) return;
+      node[field] = value;
+      persistAll();
+      renderCanvas();
+      if (field === 'width' || field === 'height') renderInspector();
+    }
+
+    function updateMemberField(nodeId, memberId, field, value) {
+      const node = appState.nodes.find((n) => n.id === nodeId);
+      const m = node?.members.find((item) => item.id === memberId);
+      if (!m) return;
+      m[field] = value;
+      persistAll();
+      renderCards();
+    }
+
+    function addMemberToNode(e, nodeId) {
+      e.preventDefault();
+      const node = appState.nodes.find((n) => n.id === nodeId);
+      if (!node) return;
+      const nameEl = document.getElementById('newMemberNameInput');
+      const typeEl = document.getElementById('newMemberTypeInput');
+      const cleanName = (nameEl.value || '').trim() || `${node.name} 팀원${node.members.length + 1}`;
+      pushHistory(`[충원] [${node.name}] '${cleanName}' 추가`);
+      node.members.push({
+        id: `emp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
+        name: cleanName,
+        role: '팀원',
+        employmentType: typeEl.value
+      });
+      persistAll();
+      renderAll();
+      showToast(`'${cleanName}' 추가 완료`);
+    }
+
+    function transferMember(fromNodeId, memberId, toNodeId) {
+      const fromN = appState.nodes.find((n) => n.id === fromNodeId);
+      const toN = appState.nodes.find((n) => n.id === toNodeId);
+      const m = fromN?.members.find((item) => item.id === memberId);
+      if (!fromN || !toN || !m) return;
+      pushHistory(`[인력 전배] '${m.name}': [${fromN.name}] → [${toN.name}]`);
+      fromN.members = fromN.members.filter((item) => item.id !== memberId);
+      toN.members.push(m);
+      persistAll();
+      renderAll();
+      showToast(`'${m.name}' → [${toN.name}] 이동 완료`);
+    }
+
+    function removeMember(nodeId, memberId) {
+      const node = appState.nodes.find((n) => n.id === nodeId);
+      const m = node?.members.find((item) => item.id === memberId);
+      if (!node || !m) return;
+      pushHistory(`[인원 제외] [${node.name}] '${m.name}' 제외`);
+      node.members = node.members.filter((item) => item.id !== memberId);
+      persistAll();
+      renderAll();
+    }
+
+    function deleteNode(nodeId) {
+      const node = appState.nodes.find((n) => n.id === nodeId);
+      if (!node || node.isRootSource) return;
+      pushHistory(`[카드 삭제] [${node.name}] 삭제`);
+      appState.nodes = appState.nodes.filter((n) => n.id !== nodeId);
+      appState.connections = appState.connections.filter((c) => c.from !== nodeId && c.to !== nodeId);
+      selectedEntity = { type: 'node', id: appState.nodes[0]?.id || 'node_exec' };
+      persistAll();
+      renderAll();
+      showToast(`[${node.name}] 카드 삭제 완료`);
+    }
+
+    function updateZoneField(zoneId, field, value) {
+      const z = appState.zones.find((item) => item.id === zoneId);
+      if (!z) return;
+      z[field] = value;
+      persistAll();
+      renderZones();
+      if (['opacity', 'width', 'height', 'color'].includes(field)) renderInspector();
+    }
+
+    function deleteSelectedZone(zoneId) {
+      pushHistory('[영역 삭제] 투명 그룹 배경 삭제');
+      appState.zones = appState.zones.filter((z) => z.id !== zoneId);
+      selectedEntity = { type: 'node', id: appState.nodes[0]?.id || 'node_exec' };
+      persistAll();
+      renderAll();
+      showToast('투명 영역이 삭제되었습니다.');
+    }
+
+    function updateMemoField(memoId, field, value) {
+      const m = appState.memos.find((item) => item.id === memoId);
+      if (!m) return;
+      m[field] = value;
+      persistAll();
+      renderMemos();
+      if (['fontSize', 'color'].includes(field)) renderInspector();
+    }
+
+    function deleteSelectedMemo(memoId) {
+      pushHistory('[메모 삭제] 폰트 텍스트 메모 삭제');
+      appState.memos = appState.memos.filter((m) => m.id !== memoId);
+      selectedEntity = { type: 'node', id: appState.nodes[0]?.id || 'node_exec' };
+      persistAll();
+      renderAll();
+      showToast('메모가 삭제되었습니다.');
+    }
+
+    function toggleCheckNode(nodeId) {
+      if (checkedNodeIds.includes(nodeId)) {
+        checkedNodeIds = checkedNodeIds.filter((id) => id !== nodeId);
+      } else {
+        checkedNodeIds.push(nodeId);
+      }
+      renderInspector();
+    }
+
+    function executeBatchGroup() {
+      if (checkedNodeIds.length < 2) {
+        showToast('그룹화할 부서를 2개 이상 선택해주세요.', true);
+        return;
+      }
+      const targets = appState.nodes.filter((n) => checkedNodeIds.includes(n.id));
+      const title = (document.getElementById('batchGroupInput')?.value || '').trim() || '신규 본부';
+      const minX = Math.min(...targets.map((n) => n.x));
+      const maxX = Math.max(...targets.map((n) => n.x + n.width));
+      const minY = Math.min(...targets.map((n) => n.y));
+      const maxY = Math.max(...targets.map((n) => n.y + n.height));
+
+      pushHistory(`[일괄 그룹화] '${title}' 본부 및 투명 배경 영역 생성`);
+
+      const groupId = `group_${Date.now()}`;
+      appState.nodes.push({
+        id: groupId,
+        name: title,
+        isRootSource: false,
+        x: Math.round((minX + maxX) / 2 - 100),
+        y: Math.max(20, minY - 155),
+        width: 200,
+        height: 102,
+        color: '#4f46e5',
+        members: []
+      });
+
+      targets.forEach((t, idx) => {
+        appState.connections.push({
+          id: `conn_${Date.now()}_${idx}`,
+          from: groupId,
+          to: t.id
+        });
+      });
+
+      // 선택 부서 뒤를 감싸는 반투명 사각형 영역 자동 배치
+      appState.zones.push({
+        id: `zone_${Date.now()}`,
+        title: `${title} 영역`,
+        roleNote: `${targets.map((t) => t.name).join(' · ')} 통합 관할`,
+        x: Math.max(10, minX - 24),
+        y: Math.max(10, minY - 36),
+        width: maxX - minX + 48,
+        height: maxY - minY + 64,
+        color: defaultZoneColor,
+        opacity: defaultZoneOpacity,
+        blendMode: defaultZoneBlend
+      });
+
+      checkedNodeIds = [];
+      selectedEntity = { type: 'node', id: groupId };
+      rightTab = 'edit';
+      persistAll();
+      renderAll();
+      showToast(`'${title}' 병렬 그룹 및 투명 배경 생성 완료`);
+    }
+
+    function executeBatchMerge() {
+      if (checkedNodeIds.length < 2) {
+        showToast('병합할 부서를 2개 이상 선택해주세요.', true);
+        return;
+      }
+      const targets = appState.nodes.filter((n) => checkedNodeIds.includes(n.id));
+      const primary = targets[0];
+      const absorbed = new Set(targets.slice(1).map((n) => n.id));
+      const mergedName = (document.getElementById('batchMergeInput')?.value || '').trim() || primary.name;
+
+      pushHistory(`[부서 병합] ${targets.map((t) => t.name).join(' + ')} → [${mergedName}]`);
+
+      primary.name = mergedName;
+      primary.members = targets.flatMap((t) => t.members);
+      primary.height = Math.max(primary.height, 134);
+
+      appState.nodes = appState.nodes.filter((n) => !absorbed.has(n.id));
+      appState.connections = appState.connections
+        .map((c) => ({
+          ...c,
+          from: absorbed.has(c.from) ? primary.id : c.from,
+          to: absorbed.has(c.to) ? primary.id : c.to
+        }))
+        .filter((c) => c.from !== c.to);
+
+      checkedNodeIds = [];
+      selectedEntity = { type: 'node', id: primary.id };
+      rightTab = 'edit';
+      persistAll();
+      renderAll();
+      showToast(`[${mergedName}]으로 통합 병합 완료`);
+    }
+
+    // -----------------------------------------
+    // 12. A안 / B안 / C안 시나리오 저장 · 적용 · 단독 HTML 배포 내보내기
+    // -----------------------------------------
+    function getNextAvailableSlot() {
+      const used = new Set(savedPlans.map((p) => p.slot));
+      for (const s of PLAN_SLOTS) {
+        if (!used.has(s)) return s;
+      }
+      return `${savedPlans.length + 1}안`;
+    }
+
+    function openSavePlanModal() {
+      modalSelectedSlot = getNextAvailableSlot();
+      renderSlotGrid();
+      document.getElementById('savePlanTitleInput').value = '';
+      document.getElementById('savePlanModal').classList.remove('hidden');
+    }
+
+    function closeSavePlanModal() {
+      document.getElementById('savePlanModal').classList.add('hidden');
+    }
+
+    function renderSlotGrid() {
+      const grid = document.getElementById('slotGrid');
+      grid.innerHTML = PLAN_SLOTS.map((s) => {
+        const exists = savedPlans.some((p) => p.slot === s);
+        const sel = modalSelectedSlot === s;
+        return `
+          <button type="button" class="slot-pick-btn${exists ? ' exists' : ''}${sel ? ' selected' : ''}" onclick="selectSaveSlot('${s}')">
+            <span>${s}</span>
+            <span style="font-size:9px;font-weight:500;">${exists ? '저장됨' : '빈슬롯'}</span>
+          </button>
+        `;
+      }).join('');
+      document.getElementById('savePlanMemoLabel').textContent = `시안 이름 / 메모 (${modalSelectedSlot})`;
+      document.getElementById('confirmSavePlanBtn').textContent = `${modalSelectedSlot}으로 저장`;
+    }
+
+    function selectSaveSlot(slot) {
+      modalSelectedSlot = slot;
+      const found = savedPlans.find((p) => p.slot === slot);
+      if (found) document.getElementById('savePlanTitleInput').value = found.title;
+      renderSlotGrid();
+    }
+
+    function confirmSavePlan(e) {
+      e.preventDefault();
+      const title = (document.getElementById('savePlanTitleInput').value || '').trim() || `${modalSelectedSlot} 조직 개편안`;
+      const snap = JSON.parse(JSON.stringify(appState));
+      const totalMembers = snap.nodes.reduce((s, n) => s + n.members.length, 0);
+      const savedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+
+      const idx = savedPlans.findIndex((p) => p.slot === modalSelectedSlot);
+      let targetPlanObj = null;
+      if (idx >= 0) {
+        savedPlans[idx] = {
+          ...savedPlans[idx],
+          title,
+          author: currentParticipant,
+          savedAt,
+          totalMembers,
+          connCount: snap.connections.length,
+          zoneCount: snap.zones.length,
+          state: snap
+        };
+        activePlanId = savedPlans[idx].id;
+        targetPlanObj = savedPlans[idx];
+      } else {
+        const created = {
+          id: `plan_${modalSelectedSlot}_${Date.now()}`,
+          slot: modalSelectedSlot,
+          title,
+          author: currentParticipant,
+          savedAt,
+          totalMembers,
+          connCount: snap.connections.length,
+          zoneCount: snap.zones.length,
+          comments: [],
+          state: snap
+        };
+        savedPlans.push(created);
+        activePlanId = created.id;
+        targetPlanObj = created;
+      }
+
+      if (window.__cloudBridge && window.__cloudBridge.enabled && targetPlanObj) {
+        window.__cloudBridge.savePlan(targetPlanObj);
+        window.__cloudBridge.publishLiveBoard(snap, currentParticipant);
+      }
+
+      persistAll();
+      closeSavePlanModal();
+      renderPlansList();
+      showToast(`'${modalSelectedSlot} (${title})' 저장 및 팀 공유 완료`);
+    }
+
+    function addCommentToPlan(planId) {
+      const plan = savedPlans.find((p) => p.id === planId);
+      if (!plan) return;
+      const note = prompt(`[${plan.slot} - ${plan.title}]에 남길 아이디어나 의견을 입력하세요:`);
+      if (!note || !note.trim()) return;
+      if (!Array.isArray(plan.comments)) plan.comments = [];
+      plan.comments.push({
+        author: currentParticipant,
+        text: note.trim(),
+        time: new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' })
+      });
+      if (window.__cloudBridge && window.__cloudBridge.enabled) {
+        window.__cloudBridge.savePlan(plan);
+      }
+      persistAll();
+      renderPlansList();
+      showToast(`'${plan.slot}'에 의견이 등록되었습니다.`);
+    }
+
+      persistAll();
+      closeSavePlanModal();
+      renderPlansList();
+      showToast(`'${modalSelectedSlot} (${title})' 저장 완료`);
+    }
+
+    function applySavedPlan(planId) {
+      const plan = savedPlans.find((p) => p.id === planId);
+      if (!plan) return;
+      pushHistory(`[시안 적용] '${plan.slot} (${plan.title})' 불러오기`);
+      appState = normalizeState(JSON.parse(JSON.stringify(plan.state)));
+      activePlanId = plan.id;
+      selectedEntity = { type: 'node', id: appState.nodes[0]?.id || 'node_exec' };
+      persistAll();
+      renderAll();
+      showToast(`'${plan.slot}' 적용 완료`);
+    }
+
+    function overwriteSavedPlan(planId) {
+      const plan = savedPlans.find((p) => p.id === planId);
+      if (!plan) return;
+      const snap = JSON.parse(JSON.stringify(appState));
+      plan.state = snap;
+      plan.author = currentParticipant;
+      plan.totalMembers = snap.nodes.reduce((s, n) => s + n.members.length, 0);
+      plan.connCount = snap.connections.length;
+      plan.zoneCount = snap.zones.length;
+      plan.savedAt = new Date().toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit' });
+      activePlanId = plan.id;
+      if (window.__cloudBridge && window.__cloudBridge.enabled) {
+        window.__cloudBridge.savePlan(plan);
+        window.__cloudBridge.publishLiveBoard(snap, currentParticipant);
+      }
+      persistAll();
+      renderPlansList();
+      showToast(`'${plan.slot}'에 현재 상태 업데이트 완료`);
+    }
+
+    function deleteSavedPlan(planId) {
+      savedPlans = savedPlans.filter((p) => p.id !== planId);
+      if (activePlanId === planId) activePlanId = null;
+      if (window.__cloudBridge && window.__cloudBridge.enabled) {
+        window.__cloudBridge.removePlan(planId);
+      }
+      persistAll();
+      renderPlansList();
+      showToast('시안이 삭제되었습니다.');
+    }
+
+    function restoreInitialPlan() {
+      pushHistory('[원안 복원] 초기 19명 원안 복구');
+      appState = getInitialState();
+      activePlanId = 'initial';
+      selectedEntity = { type: 'node', id: 'node_exec' };
+      persistAll();
+      renderAll();
+      showToast('초기 원안을 불러왔습니다.');
+    }
+
+    // 새 부서 카드 모달
+    function openNewCardModal() {
+      document.getElementById('newCardNameInput').value = '';
+      document.getElementById('newCardModal').classList.remove('hidden');
+    }
+
+    function closeNewCardModal() {
+      document.getElementById('newCardModal').classList.add('hidden');
+    }
+
+    function confirmNewCard(e) {
+      e.preventDefault();
+      const name = (document.getElementById('newCardNameInput').value || '').trim();
+      if (!name) return;
+      const count = Math.max(0, Math.min(20, Number(document.getElementById('newCardCountInput').value) || 0));
+      const color = document.getElementById('newCardThemeInput').value;
+      const id = `node_${Date.now()}`;
+
+      pushHistory(`[신설] '${name}' (${count}명) 부서 카드 추가`);
+      appState.nodes.push({
+        id,
+        name,
+        isRootSource: false,
+        x: Math.round((240 - view.panX) / view.zoom),
+        y: Math.round((160 - view.panY) / view.zoom),
+        width: 195,
+        height: count > 2 ? 130 : 112,
+        color,
+        members: count > 0 ? makeMembers(name, count, '팀원', '정규직', appState.nodes.length) : []
+      });
+
+      selectedEntity = { type: 'node', id };
+      closeNewCardModal();
+      persistAll();
+      renderAll();
+      showToast(`'${name}' 카드가 생성되었습니다.`);
+    }
+
+    // JSON & 단독 실행 가능한 HTML 파일로 내보내기
+    function exportJSON() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        currentState: appState,
+        savedPlans
+      };
+      downloadBlob(
+        new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }),
+        `인사조직회로도_${new Date().toISOString().slice(0, 10)}.json`
+      );
+      showToast('JSON 백업 파일이 저장되었습니다.');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          const st = parsed.currentState || (Array.isArray(parsed.nodes) ? parsed : null);
+          if (st) {
+            pushHistory(`[불러오기] '${file.name}' 복원`);
+            appState = normalizeState(st);
+            if (Array.isArray(parsed.savedPlans)) savedPlans = parsed.savedPlans;
+            persistAll();
+            renderAll();
+            showToast('조직도 데이터를 성공적으로 불러왔습니다.');
+          }
+        } catch {
+          showToast('올바른 JSON 파일이 아닙니다.', true);
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    }
+
+    function exportStandaloneHTML() {
+      const cloneDoc = document.documentElement.cloneNode(true);
+      const emb = cloneDoc.querySelector('#embeddedStateScript');
+      if (emb) {
+        emb.textContent = JSON.stringify({
+          currentState: appState,
+          savedPlans
+        });
+      }
+      const htmlStr = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
+      downloadBlob(
+        new Blob([htmlStr], { type: 'text/html;charset=utf-8' }),
+        `중소기업_인사조직도_시뮬레이터_${new Date().toISOString().slice(0, 10)}.html`
+      );
+      showToast('A안/B안 및 투명영역이 포함된 단독 HTML 파일로 저장되었습니다.');
+    }
+
+    function downloadBlob(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // 좌우 스플릿 리사이저 및 토글
+    function toggleRightPane() {
+      const pane = document.getElementById('rightPane');
+      const hidden = pane.classList.toggle('hidden');
+      document.getElementById('togglePaneLabel').textContent = hidden ? '편집창 열기' : '편집창 접기';
+    }
+
+    function setupSplitResizer() {
+      const resizer = document.getElementById('splitResizer');
+      const rightPane = document.getElementById('rightPane');
+      let resizing = false;
+
+      resizer.addEventListener('pointerdown', (e) => {
+        resizing = true;
+        resizer.classList.add('dragging');
+        e.preventDefault();
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!resizing) return;
+        const newWidth = Math.max(300, Math.min(window.innerWidth * 0.58, window.innerWidth - e.clientX));
+        rightPane.style.width = `${Math.round(newWidth)}px`;
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (resizing) {
+          resizing = false;
+          resizer.classList.remove('dragging');
+        }
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // 초기 부트스트랩
+    window.addEventListener('DOMContentLoaded', () => {
+      initAccessGate();
+      setupCanvasEvents();
+      setupSplitResizer();
+      renderAll();
+    });
+  </script>
+</body>
+</html>
